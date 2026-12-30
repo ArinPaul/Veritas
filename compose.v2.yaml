@@ -1,0 +1,9 @@
+services:
+  veritas:
+    image: veritas:phase13
+    environment:
+      RUN: runs/v2
+    volumes:
+      - ./bundle-v2/data:/app/data:ro
+      - ./bundle-v2/models:/app/models:ro
+      - ./bundle-v2/runs:/app/runs:ro

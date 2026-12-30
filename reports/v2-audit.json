@@ -1,0 +1,47 @@
+{
+  "stages": {
+    "NEI_correct": 81,
+    "missed_sentence_incorrect": 38,
+    "NEI_incorrect": 31,
+    "matched_sentence_incorrect": 26,
+    "matched_sentence_correct": 79,
+    "missed_sentence_correct": 36,
+    "missed_document_incorrect": 8,
+    "missed_document_correct": 1
+  },
+  "unseen_citations": {
+    "n": 104,
+    "accuracy": 0.6153846153846154,
+    "confusion": [
+      [
+        5,
+        6,
+        6
+      ],
+      [
+        4,
+        32,
+        11
+      ],
+      [
+        2,
+        11,
+        27
+      ]
+    ],
+    "macro_f1": 0.5555555555555555,
+    "evidence_claims": 64,
+    "recall_at_10": {
+      "bm25": 0.953125,
+      "dense": 0.928125,
+      "hybrid": 0.9515625
+    },
+    "sentence_hit_at_1": 0.5625,
+    "nll": 0.8684055981754106,
+    "ece10": 0.10577244320596445,
+    "brier": 0.5144750186084089,
+    "coverage_at_80": 0.11538461538461539,
+    "accuracy_at_80": 1.0,
+    "p95_ms": 144.19492325978342
+  }
+}

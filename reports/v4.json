@@ -1,0 +1,177 @@
+{
+  "architecture": "ensemble",
+  "labels": [
+    "CONTRADICT",
+    "SUPPORT",
+    "NEI"
+  ],
+  "temperature": 1.1350108156723149,
+  "files": {
+    "data/corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62",
+    "data/b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62-1110a243fdf4706b3f48f1d95db1a4f5529b4d41.npy": "b38f4ae493074dcb34a16253be3fd1328ba2df8fae99bdfa9b9509bdf1de3a6d",
+    "engine.py": "a6778bee53b03bbcb3e7a295f98b157574833ff9550e12a0c1de1075328e6c31",
+    "runs/v4/model.safetensors": "ec9c5b6a08b60d7a01b465c7ed44b496244dfd1bed3274c95875a74cea89ab35",
+    "runs/v4/config.json": "8b0e41caff7567c0f53e6983f35591c3dec59507c9173ab125c5823394fb57f3",
+    "runs/v4/tokenizer.json": "82139106e603ee4e1d5bc99d056ccbed5a92bc24848b1b5a7137c26e00d0dbf6",
+    "runs/v4/tokenizer_config.json": "e06f5c3c435fc0255b08b5574cd574eec685390f60c85b27f83d785eb8ecaaa1",
+    "models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+    "models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+    "models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+    "models/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+    "models/233902d25c440f23af6f7d6e94d2946bac0bee0a/model.safetensors": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+    "models/233902d25c440f23af6f7d6e94d2946bac0bee0a/config.json": "380e02c93f431831be65d99a4e7e5f67c133985bf2e77d9d4eba46847190bacc",
+    "models/233902d25c440f23af6f7d6e94d2946bac0bee0a/tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "models/233902d25c440f23af6f7d6e94d2946bac0bee0a/tokenizer_config.json": "a5c2e5a7b1a29a0702cd28c08a399b5ecc110c263009d17f7e3b415f25905fd8",
+    "evidence.py": "b69b5d2a7e74a5006f5e4735b38655a04504db0bf8f342b3eb2ff6cd5decb6c3",
+    "fusion.py": "71cbcd7f4b2bc7975489002a4fc5a056833e69bc816b859b703661ac2770eb2a",
+    "reasoning.py": "c04b46c5104aa68f268f2544c2f5859ca19ddab439cb58adc34e787910f2ec1d",
+    "context_nli.py": "7457f7786d27f5b7a1459e585b8e73755990fb3f0877fa51161e3333ca7111dd",
+    "strong.py": "7e81e17fcdfc8acacecf79946fadabf80c71ce4ef2dbaa8ebac98791b0350716",
+    "ensemble.py": "233868a4f4923b5f8bcc1162ddbb294d91b5b7285b135c136e93f0103bb7f969",
+    "runs/v4/heads.json": "afd88958626e060bebcb097bf9daf45321243eb647a36ffb940aa0793c6f0a20",
+    "models/6f5cf0a2b59cabb106aca4c287eed12e357e90eb/model.safetensors": "06d6fd89edd4f97816831626daafbdb0b029cf63bae8edc0bccab1d64e2e7707",
+    "models/6f5cf0a2b59cabb106aca4c287eed12e357e90eb/config.json": "a6c616d6dabeacf90fd0e776c741d3f0f30a05533ccf0bd3b5b62e94cfaa8d57",
+    "models/6f5cf0a2b59cabb106aca4c287eed12e357e90eb/tokenizer_config.json": "557b3d33d3f41b81ad769244e506549e98a1857d41dd58160aacd4d98d710b5a",
+    "models/6f5cf0a2b59cabb106aca4c287eed12e357e90eb/tokenizer.json": "05402ffae6dd382a8491b1d29bfc139bec5d332662e86a026f433ce54c25c202",
+    "models/6f5cf0a2b59cabb106aca4c287eed12e357e90eb/added_tokens.json": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
+    "models/6f5cf0a2b59cabb106aca4c287eed12e357e90eb/special_tokens_map.json": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9"
+  },
+  "base": "b95119ce93d3e065de6214e38cd4a97b0f2f2c6d",
+  "train": "f4c8fa82d8bd0653a9cc8d61a6ea48c25eacea64e90af5dbf390ebb1b74372f0",
+  "dev": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217",
+  "raw": {
+    "n": 300,
+    "accuracy": 0.6733333333333333,
+    "confusion": [
+      [
+        37,
+        5,
+        22
+      ],
+      [
+        11,
+        87,
+        26
+      ],
+      [
+        12,
+        22,
+        78
+      ]
+    ],
+    "macro_f1": 0.6611096051323755,
+    "evidence_claims": 188,
+    "recall_at_10": {
+      "bm25": 0.9242021276595744,
+      "dense": 0.9117021276595745,
+      "hybrid": 0.9409574468085107
+    },
+    "sentence_hit_at_1": 0.5531914893617021,
+    "nll": 0.7354201803728659,
+    "ece10": 0.07879922674893498,
+    "brier": 0.4325172552437885,
+    "coverage_at_80": 0.35333333333333333,
+    "accuracy_at_80": 0.9056603773584906,
+    "p95_ms": null
+  },
+  "scaled": {
+    "n": 300,
+    "accuracy": 0.6733333333333333,
+    "confusion": [
+      [
+        37,
+        5,
+        22
+      ],
+      [
+        11,
+        87,
+        26
+      ],
+      [
+        12,
+        22,
+        78
+      ]
+    ],
+    "macro_f1": 0.6611096051323755,
+    "evidence_claims": 188,
+    "recall_at_10": {
+      "bm25": 0.9242021276595744,
+      "dense": 0.9117021276595745,
+      "hybrid": 0.9409574468085107
+    },
+    "sentence_hit_at_1": 0.5531914893617021,
+    "nll": 0.7314830633892182,
+    "ece10": 0.06904966212989923,
+    "brier": 0.42915453725489205,
+    "coverage_at_80": 0.30333333333333334,
+    "accuracy_at_80": 0.9230769230769231,
+    "p95_ms": null
+  },
+  "paired": {
+    "v2": {
+      "accuracy": 0.6566666666666666,
+      "macro_f1": 0.617413212499381,
+      "recall": 0.375,
+      "precision": 0.5714285714285714,
+      "f1": 0.4528301886792453,
+      "confusion": [
+        [
+          24,
+          17,
+          23
+        ],
+        [
+          8,
+          92,
+          24
+        ],
+        [
+          10,
+          21,
+          81
+        ]
+      ]
+    },
+    "accuracy_ci": [
+      -0.03,
+      0.06333333333333334
+    ],
+    "recall_ci": [
+      0.078125,
+      0.328125
+    ],
+    "fixed": 28,
+    "regressed": 23,
+    "v4": {
+      "accuracy": 0.6733333333333333,
+      "macro_f1": 0.6611096051323755,
+      "recall": 0.578125,
+      "precision": 0.6166666666666667,
+      "f1": 0.5967741935483871,
+      "confusion": [
+        [
+          37,
+          5,
+          22
+        ],
+        [
+          11,
+          87,
+          26
+        ],
+        [
+          12,
+          22,
+          78
+        ]
+      ]
+    }
+  },
+  "selected": [
+    true,
+    true,
+    1.4
+  ]
+}

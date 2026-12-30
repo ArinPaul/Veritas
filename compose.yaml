@@ -1,0 +1,16 @@
+services:
+  veritas:
+    image: veritas:local
+    build: .
+    ports:
+      - "127.0.0.1:8077:8000"
+    volumes:
+      - ./bundle/data:/app/data:ro
+      - ./bundle/models:/app/models:ro
+      - ./bundle/runs:/app/runs:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
