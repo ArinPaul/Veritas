@@ -21,7 +21,11 @@ LABELS = ["CONTRADICT", "SUPPORT", "NEI"]
 
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    # Release manifests use flat module names, including inside Docker and MLflow bundles.
+    source = Path(path)
+    if source.parent == Path(".") and source.suffix == ".py":
+        source = Path(__file__).with_name(source.name)
+    return hashlib.sha256(source.read_bytes()).hexdigest()
 
 
 def rows(path):

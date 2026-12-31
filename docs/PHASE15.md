@@ -4,7 +4,7 @@
 
 ## 1. Start the workspace
 
-With the v4 assets from the [setup guide](README.md#build-the-v4-service), run the commands below from the project root. Skip this step if Docker is already serving the updated interface.
+With the v4 assets from the [setup guide](../README.md#build-the-v4-service), run the commands below from the project root. Skip this step if Docker is already serving the updated interface.
 
 ```bash
 bash package-v4.sh
@@ -15,14 +15,15 @@ For frontend development without Docker use the following on a separate port. Op
 
 ```bash
 source .venv/bin/activate
-RUN=runs/v4 python -m uvicorn api:app --host 127.0.0.1 --port 8085 --no-access-log
+export PYTHONPATH="$PWD/src:$PWD/experiments"
+RUN=runs/v4 python -m uvicorn --app-dir src api:app --host 127.0.0.1 --port 8085 --no-access-log
 ```
 
 ## 2. Verify one claim
 
-Select the **Genetics** example. It fills the input so you can edit the text. Select **Verify claim** or press Command + Enter on macOS or Ctrl + Enter elsewhere. The browser submits the claim to the same FastAPI service that served the page.
+Select the **Radiology** example. It fills the input so you can edit the text. Select **Verify claim** or press Command + Enter on macOS or Ctrl + Enter elsewhere. The browser submits the claim to the same FastAPI service that served the page.
 
-The reference v4 result for SciFact claim 185 was 61.3% contradiction, 35.5% insufficient evidence and 3.2% support. Because the winning probability was below 80%, the response requested human review. A confidence value is a model estimate. It cannot establish scientific truth.
+For SciFact claim 1339, the local v4 model assigned 87.73% to contradiction, 8.27% to insufficient evidence and 4.00% to support. This clears the 80% threshold. Find the word “reduced” in the source sentence and compare it with “raises” in the claim. Use **Shuffle** twice to reach the genetics example, which falls below the review threshold.
 
 ## 3. Inspect the evidence
 
@@ -40,13 +41,13 @@ Select **New claim** and try the **Neuroscience** example. V4 returned 83.9% sup
 
 | File | Responsibility |
 |---|---|
-| [web/index.html](web/index.html) | Navigation, claim form and accessible dialog |
-| [web/app.js](web/app.js) | Requests, examples, history, results, evidence and metrics |
-| [web/app.css](web/app.css) | Responsive layouts, focus indicators, themes and reduced motion |
-| [web/visuals.js](web/visuals.js) | Inline navigation and subject icons |
-| [web/plate.png](web/plate.png) | Original microscope illustration generated with ImageGen |
-| [api.py](api.py) | Serves static files, predictions, metadata and abstracts |
-| [test_frontend.py](test_frontend.py) | Asset and endpoint contract tests |
+| [web/index.html](../web/index.html) | Navigation, claim form and accessible dialog |
+| [web/app.js](../web/app.js) | Requests, examples, history, results, evidence and metrics |
+| [web/app.css](../web/app.css) | Responsive layouts, focus indicators, themes and reduced motion |
+| [web/visuals.js](../web/visuals.js) | Inline navigation and subject icons |
+| [web/plate.png](../web/plate.png) | Original microscope illustration generated with ImageGen |
+| [api.py](../src/api.py) | Serves static files, predictions, metadata and abstracts |
+| [test_frontend.py](../tests/test_frontend.py) | Asset and endpoint contract tests |
 
 The frontend uses native browser modules and requires no Node build. It renders returned text as text nodes. The page only loads local resources. The model endpoint exposes selected evaluation statistics and the loaded corpus size. The paper endpoint returns a title and abstract from the same index as the verifier.
 
@@ -61,7 +62,8 @@ The frontend uses native browser modules and requires no Node build. It renders 
 
 ```bash
 source .venv/bin/activate
-python -m unittest test_frontend -v
+export PYTHONPATH="$PWD/src:$PWD/experiments"
+python -m unittest tests.test_frontend -v
 RUN=runs/v4 INTEGRATION=1 python -m unittest -v
 ```
 

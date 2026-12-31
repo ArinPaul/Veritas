@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from layout import ROOT, expected_files
 from engine import Engine, LABELS, fingerprint, probabilities, tokens
 
 slot = threading.Lock()
@@ -32,7 +33,7 @@ async def lifespan(app):
         engine_cls, manifest = EnsembleEngine, ensemble_manifest
     t = release["temperature"]
     if (not math.isfinite(t) or t <= 0 or release["labels"] != LABELS
-            or release["files"] != manifest(path)):
+            or expected_files(release["files"]) != manifest(path)):
         raise RuntimeError("Invalid release or mismatched artifacts")
     app.state.engine = engine_cls(path)
     app.state.temperature = t
@@ -44,7 +45,7 @@ async def lifespan(app):
 app = FastAPI(title="Veritas", lifespan=lifespan)
 
 
-WEB = Path(__file__).resolve().parent / "web"
+WEB = ROOT / "web"
 # Older MLflow packages contain only the inference API.
 if WEB.is_dir():
     app.mount("/assets", StaticFiles(directory=WEB), name="assets")

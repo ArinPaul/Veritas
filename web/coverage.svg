@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 380" role="img" aria-labelledby="title desc">
+<title id="title">V4 accuracy among claims above the confidence threshold</title>
+<desc id="desc">On 300 development claims, a threshold of 0.80 covers 30.3 percent with 92.3 percent accuracy. At 0.70, coverage rises to 49.7 percent and accuracy falls to 83.9 percent.</desc>
+<rect width="840" height="380" rx="12" fill="#faf9f2"/>
+<g font-family="Arial, sans-serif" fill="#153e33" font-size="15">
+<text x="28" y="30" font-weight="bold" font-size="18">Accuracy on unflagged claims</text>
+<text x="786" y="30" text-anchor="end">SciFact dev · 300 claims</text>
+<path d="M76 60.0H786" stroke="#d9ded6"/><text x="64" y="65.0" text-anchor="end">100%</text>
+<path d="M76 122.5H786" stroke="#d9ded6"/><text x="64" y="127.5" text-anchor="end">90%</text>
+<path d="M76 185.0H786" stroke="#d9ded6"/><text x="64" y="190.0" text-anchor="end">80%</text>
+<path d="M76 247.5H786" stroke="#d9ded6"/><text x="64" y="252.5" text-anchor="end">70%</text>
+<path d="M76 310.0H786" stroke="#d9ded6"/><text x="64" y="315.0" text-anchor="end">60%</text>
+<text x="76" y="335" text-anchor="middle">0%</text>
+<text x="218" y="335" text-anchor="middle">20%</text>
+<text x="360" y="335" text-anchor="middle">40%</text>
+<text x="502" y="335" text-anchor="middle">60%</text>
+<text x="644" y="335" text-anchor="middle">80%</text>
+<text x="786" y="335" text-anchor="middle">100%</text>
+<polyline points="786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 786.00,264.17 783.63,262.76 783.63,262.76 781.27,263.44 781.27,263.44 778.90,262.02 774.17,259.15 767.07,259.06 759.97,256.80 752.87,258.86 745.77,256.55 743.40,257.25 741.03,255.73 736.30,254.89 729.20,254.75 722.10,256.89 705.53,252.67 677.13,239.63 670.03,236.79 660.57,232.06 648.73,233.04 629.80,228.27 615.60,224.47 608.50,223.89 582.47,214.79 577.73,213.30 558.80,207.06 542.23,199.59 528.03,200.71 504.37,173.95 492.53,173.64 475.97,174.64 473.60,175.33 461.77,175.03 447.57,167.48 433.37,167.62 428.63,160.67 412.07,152.43 386.03,150.65 364.73,136.84 350.53,130.04 336.33,133.86 324.50,119.52 312.67,110.00 307.93,111.02 298.47,106.54 291.37,108.08 274.80,104.64 267.70,98.58 253.50,101.67 234.57,97.31 222.73,100.32 208.53,104.64 189.60,112.08 180.13,116.82 173.03,90.49 161.20,94.72 149.37,100.32 132.80,86.04 123.33,91.25 111.50,60.00 104.40,60.00 90.20,60.00 83.10,60.00" fill="none" stroke="#1d6c51" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="161.2" cy="94.72222222222223" r="6" fill="#153e33" stroke="white" stroke-width="2"/>
+<text x="172.2" y="84.72222222222223" font-weight="bold" fill="#153e33">0.90</text>
+<path d="M291.3666666666667 108.07692307692304V310" stroke="#a33d1d" stroke-dasharray="4 5"/>
+<circle cx="291.3666666666667" cy="108.07692307692304" r="6" fill="#a33d1d" stroke="white" stroke-width="2"/>
+<text x="302.3666666666667" y="98.07692307692304" font-weight="bold" fill="#a33d1d">0.80 default</text>
+<circle cx="428.6333333333333" cy="160.6711409395973" r="6" fill="#153e33" stroke="white" stroke-width="2"/>
+<text x="439.6333333333333" y="150.6711409395973" font-weight="bold" fill="#153e33">0.70</text>
+<circle cx="558.8" cy="207.05882352941177" r="6" fill="#153e33" stroke="white" stroke-width="2"/>
+<text x="569.8" y="197.05882352941177" font-weight="bold" fill="#153e33">0.60</text>
+<circle cx="705.5333333333334" cy="252.66917293233084" r="6" fill="#153e33" stroke="white" stroke-width="2"/>
+<text x="716.5333333333334" y="242.66917293233084" font-weight="bold" fill="#153e33">0.50</text>
+<text x="431" y="365" text-anchor="middle">Coverage · share of claims without a review flag</text></g></svg>

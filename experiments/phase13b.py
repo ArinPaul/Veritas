@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from safetensors.torch import save_file
 
+from layout import expected_files
 from engine import DEVICE, LABELS, NLI, calibrate, digest, documents, gold, nli, rows, split
 from experiment import arrays, scores
 from fusion import fit_linear, linear, sentence_features
@@ -151,7 +152,7 @@ def validate(data, model, docs):
 
 def prepare():
     sources = json.loads((ROOT/"sources.json").read_text())
-    if any(digest(p) != h for p,h in sources.items()):
+    if any(digest(p) != h for p,h in expected_files(sources).items()):
         raise ValueError("Regenerate context cache")
     model = nli(NLI)[1]
     train, held = split()

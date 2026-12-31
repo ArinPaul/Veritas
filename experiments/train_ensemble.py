@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from layout import expected_files
 from engine import LABELS, NLI, calibrate, digest, documents, rows, split
 from ensemble import design_one, evidence_vector, manifest
 from experiment import arrays, scores
@@ -85,7 +86,7 @@ def evaluate(data, config, docs):
 
 def main(out=OUT):
     sources = json.loads(Path("runs/strong-sources.json").read_text())
-    if any(digest(p) != value for p, value in sources.items()):
+    if any(digest(p) != value for p, value in expected_files(sources).items()):
         raise ValueError("Regenerate DeBERTa scores")
     train, held = split()
     val, hold = partition(attach("held", held))

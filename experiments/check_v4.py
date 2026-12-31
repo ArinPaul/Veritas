@@ -19,7 +19,7 @@ if __name__ == "__main__":
     matched = 0
     with httpx.Client(base_url="http://127.0.0.1:8077", timeout=20, trust_env=False) as client:
         assert client.get("/ready").raise_for_status().json()["version"] == "v4"
-        example = next(row for row in dev if row["id"] == 185)
+        example = next(row for row in dev if row["id"] == 1339)
         print(client.post("/verify", json={"claim":example["claim"]}).raise_for_status().json(), flush=True)
         for i in range(0, len(dev), 10):
             start = time.perf_counter()

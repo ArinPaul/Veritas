@@ -1,0 +1,609 @@
+{
+  "model": {
+    "version": "v4",
+    "corpus_size": 5183,
+    "architecture": "ensemble",
+    "temperature": 1.1350108156723149,
+    "labels": [
+      "CONTRADICT",
+      "SUPPORT",
+      "NEI"
+    ],
+    "metrics": {
+      "n": 300,
+      "accuracy": 0.6733333333333333,
+      "confusion": [
+        [
+          37,
+          5,
+          22
+        ],
+        [
+          11,
+          87,
+          26
+        ],
+        [
+          12,
+          22,
+          78
+        ]
+      ],
+      "macro_f1": 0.6611096051323755,
+      "evidence_claims": 188,
+      "recall_at_10": {
+        "bm25": 0.9242021276595744,
+        "dense": 0.9117021276595745,
+        "hybrid": 0.9409574468085107
+      },
+      "sentence_hit_at_1": 0.5531914893617021,
+      "nll": 0.7314830633892182,
+      "ece10": 0.06904966212989923,
+      "brier": 0.42915453725489205,
+      "coverage_at_80": 0.30333333333333334,
+      "accuracy_at_80": 0.9230769230769231,
+      "p95_ms": null
+    },
+    "review_threshold": 0.8
+  },
+  "results": {
+    "Hypoglycemia increases the risk of dementia.": {
+      "version": "v4",
+      "prediction": "SUPPORT",
+      "review_required": false,
+      "probabilities": {
+        "CONTRADICT": 0.1265379609998574,
+        "SUPPORT": 0.8393282957585017,
+        "NEI": 0.03413374324164109
+      },
+      "candidate": {
+        "doc_id": "13282296",
+        "sentence_id": 8,
+        "title": "Hypoglycemic episodes and risk of dementia in older patients with type 2 diabetes mellitus.",
+        "text": "The attributable risk of dementia between individuals with and without a history of hypoglycemia was 2.39% per year (95% CI, 1.72%-3.01%).",
+        "alternatives": [
+          {
+            "doc_id": "13282296",
+            "sentence_id": 10,
+            "title": "Hypoglycemic episodes and risk of dementia in older patients with type 2 diabetes mellitus.",
+            "text": "When examining emergency department admissions for hypoglycemia for association with risk of dementia (535 episodes), results were similar (compared with patients with 0 episodes) with fully adjusted HRs: for 1 episode (HR, 1.42; 95% CI, 1.12-1.78) and for 2 or more episodes (HR, 2.36; 95% CI, 1.57-3.55).   \n"
+          },
+          {
+            "doc_id": "13282296",
+            "sentence_id": 0,
+            "title": "Hypoglycemic episodes and risk of dementia in older patients with type 2 diabetes mellitus.",
+            "text": "CONTEXT Although acute hypoglycemia may be associated with cognitive impairment in children with type 1 diabetes, no studies to date have evaluated whether hypoglycemia is a risk factor for dementia in older patients with type 2 diabetes.   \n"
+          }
+        ],
+        "context": {
+          "doc_id": "13282296",
+          "text": "Hypoglycemic episodes and risk of dementia in older patients with type 2 diabetes mellitus.. Compared with patients with no hypoglycemia, patients with single or multiple episodes had a graded increase in risk with fully adjusted hazard ratios (HRs): for 1 episode (HR, 1.26; 95% confidence interval [CI], 1.10-1.49); 2 episodes (HR, 1.80; 95% CI, 1.37-2.36); and 3 or more episodes (HR, 1.94; 95% CI, 1.42-2.64). The attributable risk of dementia between individuals with and without a history of hypoglycemia was 2.39% per year (95% CI, 1.72%-3.01%). Results were not attenuated when medical utilization rates, length of health plan membership, or time since initial diabetes diagnosis were added to the model."
+        }
+      }
+    },
+    "Ultrasound guidance significantly raises the number of traumatic procedures when attempting needle insertion.": {
+      "version": "v4",
+      "prediction": "CONTRADICT",
+      "review_required": false,
+      "probabilities": {
+        "CONTRADICT": 0.8773077585240138,
+        "SUPPORT": 0.040025744406642166,
+        "NEI": 0.08266649706934401
+      },
+      "candidate": {
+        "doc_id": "15482274",
+        "sentence_id": 9,
+        "title": "Ultrasound imaging for lumbar punctures and epidural catheterisations: systematic review and meta-analysis.",
+        "text": "Ultrasound imaging also significantly reduced the risk of traumatic procedures (risk ratio 0.27 (0.11 to 0.67), P=0.005), the number of insertion attempts (mean difference -0.44 (-0.64 to -0.24), P<0.001), and the number of needle redirections (mean difference -1.00 (-1.24 to -0.75), P<0.001).   \n",
+        "alternatives": [
+          {
+            "doc_id": "15482274",
+            "sentence_id": 10,
+            "title": "Ultrasound imaging for lumbar punctures and epidural catheterisations: systematic review and meta-analysis.",
+            "text": "CONCLUSIONS Ultrasound imaging can reduce the risk of failed or traumatic lumbar punctures and epidural catheterisations, as well as the number of needle insertions and redirections."
+          },
+          {
+            "doc_id": "15482274",
+            "sentence_id": 0,
+            "title": "Ultrasound imaging for lumbar punctures and epidural catheterisations: systematic review and meta-analysis.",
+            "text": "OBJECTIVE To determine whether ultrasound imaging can reduce the risk of failed lumbar punctures or epidural catheterisations, when compared with standard palpation methods, and whether ultrasound imaging can reduce traumatic procedures, insertion attempts, and needle redirections.   \n"
+          }
+        ],
+        "context": {
+          "doc_id": "15482274",
+          "text": "Ultrasound imaging for lumbar punctures and epidural catheterisations: systematic review and meta-analysis.. Risk reduction was similar when subgroup analysis was performed for lumbar punctures (risk ratio 0.19 (0.07 to 0.56), P=0.002) or epidural catheterisations (0.23 (0.09 to 0.60), P=0.003). Ultrasound imaging also significantly reduced the risk of traumatic procedures (risk ratio 0.27 (0.11 to 0.67), P=0.005), the number of insertion attempts (mean difference -0.44 (-0.64 to -0.24), P<0.001), and the number of needle redirections (mean difference -1.00 (-1.24 to -0.75), P<0.001).   \n CONCLUSIONS Ultrasound imaging can reduce the risk of failed or traumatic lumbar punctures and epidural catheterisations, as well as the number of needle insertions and redirections."
+        }
+      }
+    },
+    "Arterioles have a larger lumen diameter than venules.": {
+      "version": "v4",
+      "prediction": "NEI",
+      "review_required": false,
+      "probabilities": {
+        "CONTRADICT": 0.023366931147385757,
+        "SUPPORT": 0.17389209098984576,
+        "NEI": 0.8027409778627685
+      },
+      "candidate": {
+        "doc_id": "23513718",
+        "sentence_id": 3,
+        "title": "Role of soluble guanylate cyclase in dilator responses of the cerebral microcirculation.",
+        "text": "Diameters of cerebral arterioles (baseline diameter=94+/-5 micrometers, mean+/-S.E.) were measured using a closed cranial window in anesthetized rabbits.",
+        "alternatives": [
+          {
+            "doc_id": "1122279",
+            "sentence_id": 3,
+            "title": "Endothelium-mediated relaxation of porcine collateral-dependent arterioles is improved by exercise training.",
+            "text": "After completion of EX or SED programs, coronary arterioles ( approximately 100 microm in diameter) were isolated from collateral-dependent LCx (distal to occlusion) and nonoccluded left anterior descending coronary artery (LAD) regions of each heart."
+          },
+          {
+            "doc_id": "79447",
+            "sentence_id": 3,
+            "title": "Arteriolar function in visceral adipose tissue is impaired in human obesity.",
+            "text": "Endothelium-dependent, acetylcholine-mediated vasodilation was severely impaired in visceral arterioles, compared to the subcutaneous depot (P<0.001 by ANOVA)."
+          }
+        ],
+        "context": {
+          "doc_id": "23513718",
+          "text": "Role of soluble guanylate cyclase in dilator responses of the cerebral microcirculation.. In these experiments, we examined the hypothesis that dilatation of cerebral microvessels in response to NO is dependent on activation of sGC. Diameters of cerebral arterioles (baseline diameter=94+/-5 micrometers, mean+/-S.E.) were measured using a closed cranial window in anesthetized rabbits. Under control conditions, YC-1 [3-(5'-hydroxymethyl-2'-furyl)-1-benzyl indazole], an NO-independent activator of sGC, produced vasodilation that was blocked by ODQ (1H-[1,2,4]oxadiazolo[4,3,-a]quinoxalin-1-one)(10 microM), an inhibitor of sGC."
+        }
+      }
+    },
+    "Mitochondria are uninvolved in apoptosis.": {
+      "version": "v4",
+      "prediction": "CONTRADICT",
+      "review_required": false,
+      "probabilities": {
+        "CONTRADICT": 0.8033221646658207,
+        "SUPPORT": 0.05605552428515333,
+        "NEI": 0.14062231104902592
+      },
+      "candidate": {
+        "doc_id": "23403754",
+        "sentence_id": 6,
+        "title": "Bioenergetic aspects of apoptosis, necrosis and mitoptosis",
+        "text": "ROS initiate mitoptosis which is postulated to rid the intracellular population of mitochondria from those that are ROS overproducing.",
+        "alternatives": [
+          {
+            "doc_id": "8551160",
+            "sentence_id": 4,
+            "title": "Mitochondria: Dynamic Organelles in Disease, Aging, and Development",
+            "text": "Clearly, much about the basic biology of mitochondria remains to be understood."
+          },
+          {
+            "doc_id": "8551160",
+            "sentence_id": 0,
+            "title": "Mitochondria: Dynamic Organelles in Disease, Aging, and Development",
+            "text": "Mitochondria are the primary energy-generating system in most eukaryotic cells."
+          }
+        ],
+        "context": {
+          "doc_id": "23403754",
+          "text": "Bioenergetic aspects of apoptosis, necrosis and mitoptosis. In some types of apoptosis and necrosis, the cell death is mediated by a ΔΨ-dependent overproduction of ROS by the initial (Complex I) and the middle (Complex III) spans of the respiratory chain. ROS initiate mitoptosis which is postulated to rid the intracellular population of mitochondria from those that are ROS overproducing. Massive mitoptosis can result in cell death due to release to cytosol of the cell death proteins normally hidden in the mitochondrial intermembrane space."
+        }
+      }
+    },
+    "Insomnia can be effectively treated with cognitive behavioral therapy.": {
+      "version": "v4",
+      "prediction": "SUPPORT",
+      "review_required": false,
+      "probabilities": {
+        "CONTRADICT": 0.04852128726707634,
+        "SUPPORT": 0.851269991546718,
+        "NEI": 0.10020872118620563
+      },
+      "candidate": {
+        "doc_id": "5912283",
+        "sentence_id": 12,
+        "title": "Cognitive behavioral therapy vs zopiclone for treatment of chronic primary insomnia in older adults: a randomized controlled trial.",
+        "text": "CONCLUSION These results suggest that interventions based on CBT are superior to zopiclone treatment both in short- and long-term management of insomnia in older adults.   \n",
+        "alternatives": [
+          {
+            "doc_id": "5912283",
+            "sentence_id": 2,
+            "title": "Cognitive behavioral therapy vs zopiclone for treatment of chronic primary insomnia in older adults: a randomized controlled trial.",
+            "text": "OBJECTIVE To examine short- and long-term clinical efficacy of cognitive behavioral therapy (CBT) and pharmacological treatment in older adults experiencing chronic primary insomnia.   \n"
+          },
+          {
+            "doc_id": "24865781",
+            "sentence_id": 2,
+            "title": "A comparison of pharmacological (amitriptyline HCL) and nonpharmacological (cognitive-behavioral) therapies for chronic tension headaches.",
+            "text": "In instances where differences in treatment effectiveness were observed (headache index, somatic complaints, perceptions of control of headache activity), cognitive-behavioral therapy yielded somewhat more positive outcomes than did amitriptyline."
+          }
+        ],
+        "context": {
+          "doc_id": "5912283",
+          "text": "Cognitive behavioral therapy vs zopiclone for treatment of chronic primary insomnia in older adults: a randomized controlled trial.. Previous research has suggested beneficial outcomes of both psychological and pharmacological treatments, but blinded placebo-controlled trials comparing the effects of these treatments are lacking.   \n OBJECTIVE To examine short- and long-term clinical efficacy of cognitive behavioral therapy (CBT) and pharmacological treatment in older adults experiencing chronic primary insomnia.   \n DESIGN, SETTING, AND PARTICIPANTS A randomized, double-blinded, placebo-controlled trial of 46 adults (mean age, 60.8 y; 22 women) with chronic primary insomnia conducted between January 2004 and December 2005 in a single Norwegian university-based outpatient clinic for adults and elderly patients.   \n"
+        }
+      }
+    },
+    "The amount of publicly available DNA data doubles every 10 years.": {
+      "version": "v4",
+      "prediction": "NEI",
+      "review_required": false,
+      "probabilities": {
+        "CONTRADICT": 0.013336345628722823,
+        "SUPPORT": 0.04866446013910315,
+        "NEI": 0.9379991942321741
+      },
+      "candidate": {
+        "doc_id": "86704258",
+        "sentence_id": 4,
+        "title": "Genome downsizing in polyploid plants",
+        "text": "Recent advances in our understanding of the molecular events that take place following polyploid formation together with new data on how DNA amounts can both increase and decrease provide some insights into how genome downsizing may take place.",
+        "alternatives": [
+          {
+            "doc_id": "86704258",
+            "sentence_id": 2,
+            "title": "Genome downsizing in polyploid plants",
+            "text": "The availability of the Angiosperm DNA C-values database (http:// www.rbgkew.org.uk/cvavhomepage.html) has allowed this question to be addressed across a broad range of angiosperms and has revealed striking results deviating from expectation: (i) mean 1C DNA amount did not increase in direct proportion with ploidy, and (ii) mean DNA amount per basic genome (calculated by dividing the 2C value by ploidy) tended to decrease with increasing ploidy."
+          },
+          {
+            "doc_id": "7808055",
+            "sentence_id": 2,
+            "title": "DNA methylation age of human tissues and cell types",
+            "text": "The predictor, which is freely available, was developed using 8,000 samples from 82 Illumina DNA methylation array datasets, encompassing 51 healthy tissues and cell types."
+          }
+        ],
+        "context": {
+          "doc_id": "7808055",
+          "text": "DNA methylation age of human tissues and cell types. RESULTS I developed a multi-tissue predictor of age that allows one to estimate the DNA methylation age of most tissues and cell types. The predictor, which is freely available, was developed using 8,000 samples from 82 Illumina DNA methylation array datasets, encompassing 51 healthy tissues and cell types. I found that DNA methylation age has the following properties: first, it is close to zero for embryonic and induced pluripotent stem cells; second, it correlates with cell passage number; third, it gives rise to a highly heritable measure of age acceleration; and, fourth, it is applicable to chimpanzee tissues."
+        }
+      }
+    },
+    "LDL cholesterol has no involvement in the development of cardiovascular disease.": {
+      "version": "v4",
+      "prediction": "CONTRADICT",
+      "review_required": true,
+      "probabilities": {
+        "CONTRADICT": 0.7979164337096004,
+        "SUPPORT": 0.01727363203931903,
+        "NEI": 0.18480993425108047
+      },
+      "candidate": {
+        "doc_id": "2095573",
+        "sentence_id": 11,
+        "title": "LDL-cholesterol concentrations: a genome-wide association study",
+        "text": "These results potentially provide insight into the biological mechanisms that underlie the regulation of LDL cholesterol and might help in the discovery of novel therapeutic targets for cardiovascular disease.",
+        "alternatives": [
+          {
+            "doc_id": "2095573",
+            "sentence_id": 0,
+            "title": "LDL-cholesterol concentrations: a genome-wide association study",
+            "text": "BACKGROUND LDL cholesterol has a causal role in the development of cardiovascular disease."
+          },
+          {
+            "doc_id": "30981192",
+            "sentence_id": 0,
+            "title": "How to control residual cardiovascular risk despite statin treatment: focusing on HDL-cholesterol.",
+            "text": "Lowering low-density lipoprotein-cholesterol (LDL-C) is the primary target in the management of dyslipidemia in patients at high risk of cardiovascular disease."
+          }
+        ],
+        "context": {
+          "doc_id": "2095573",
+          "text": "LDL-cholesterol concentrations: a genome-wide association study. BACKGROUND LDL cholesterol has a causal role in the development of cardiovascular disease. Improved understanding of the biological mechanisms that underlie the metabolism and regulation of LDL cholesterol might help to identify novel therapeutic targets."
+        }
+      }
+    },
+    "In adult tissue, most T cells are memory T cells.": {
+      "version": "v4",
+      "prediction": "SUPPORT",
+      "review_required": false,
+      "probabilities": {
+        "CONTRADICT": 0.02911011561199804,
+        "SUPPORT": 0.960313494357882,
+        "NEI": 0.010576390030120007
+      },
+      "candidate": {
+        "doc_id": "23460562",
+        "sentence_id": 4,
+        "title": "Early life compartmentalization of human T cell differentiation and regulatory function in mucosal and lymphoid tissues",
+        "text": "Whereas adult tissues contain a predominance of memory T cells, in pediatric blood and tissues the main subset consists of naive recent thymic emigrants, with effector memory T cells (T(EM)) found only in the lungs and small intestine.",
+        "alternatives": [
+          {
+            "doc_id": "3155731",
+            "sentence_id": 3,
+            "title": "Tissue-resident memory T cells: local specialists in immune defence",
+            "text": "This Review discusses the major advances and the emerging concepts in this field, summarizes what is known about the differentiation and the protective functions of tissue-resident memory T cells in different tissues in the body and highlights key unanswered questions."
+          },
+          {
+            "doc_id": "3155731",
+            "sentence_id": 1,
+            "title": "Tissue-resident memory T cells: local specialists in immune defence",
+            "text": "Although the trafficking of memory T cells around the body is integral to their capacity to provide immune protection, studies have shown that specialization of some memory T cells into unique tissue-resident subsets gives the host enhanced regional immunity."
+          }
+        ],
+        "context": {
+          "doc_id": "23460562",
+          "text": "Early life compartmentalization of human T cell differentiation and regulatory function in mucosal and lymphoid tissues. We present here an analysis of lymphoid and mucosal tissue T cells derived from pediatric organ donors in the first two years of life, as compared to adult organ donors, revealing early compartmentalization of T cell differentiation and regulation. Whereas adult tissues contain a predominance of memory T cells, in pediatric blood and tissues the main subset consists of naive recent thymic emigrants, with effector memory T cells (T(EM)) found only in the lungs and small intestine. Additionally, regulatory T (T(reg)) cells comprise a high proportion (30-40%) of CD4(+) T cells in pediatric tissues but are present at much lower frequencies (1-10%) in adult tissues."
+        }
+      }
+    },
+    "Breast cancer development is determined exclusively by genetic factors.": {
+      "version": "v4",
+      "prediction": "CONTRADICT",
+      "review_required": true,
+      "probabilities": {
+        "CONTRADICT": 0.6130980474689306,
+        "SUPPORT": 0.03153507878365905,
+        "NEI": 0.35536687374741044
+      },
+      "candidate": {
+        "doc_id": "18340282",
+        "sentence_id": 2,
+        "title": "Gene–environment interactions in 7610 women with breast cancer: prospective evidence from the Million Women Study",
+        "text": "METHODS We tested gene-environment interactions in 7610 women who developed breast cancer and 10 196 controls without the disease, studying the effects of 12 polymorphisms (FGFR2-rs2981582, TNRC9-rs3803662, 2q35-rs13387042, MAP3K1-rs889312, 8q24-rs13281615, 2p-rs4666451, 5p12-rs981782, CASP8-rs1045485, LSP1-rs3817198, 5q-rs30099, TGFB1-rs1982073, and ATM-rs1800054) in relation to prospectively collected information about ten established environmental risk factors (age at menarche, parity, age at first birth, breastfeeding, menopausal status, age at menopause, use of hormone replacement therapy, body-mass index, height, and alcohol consumption).   \n",
+        "alternatives": [
+          {
+            "doc_id": "18340282",
+            "sentence_id": 0,
+            "title": "Gene–environment interactions in 7610 women with breast cancer: prospective evidence from the Million Women Study",
+            "text": "BACKGROUND Information is scarce about the combined effects on breast cancer incidence of low-penetrance genetic susceptibility polymorphisms and environmental factors (reproductive, behavioural, and anthropometric risk factors for breast cancer)."
+          },
+          {
+            "doc_id": "21874312",
+            "sentence_id": 0,
+            "title": "Risk for breast cancer development determined by mammographic parenchymal pattern.",
+            "text": "A classification of risk for developing breast cancer has been devised based solely on the appearance of the breast parenchyma by mammography."
+          }
+        ],
+        "context": {
+          "doc_id": "18340282",
+          "text": "Gene–environment interactions in 7610 women with breast cancer: prospective evidence from the Million Women Study. To test for evidence of gene-environment interactions, we compared genotypic relative risks for breast cancer across the other risk factors in a large UK prospective study.   \n METHODS We tested gene-environment interactions in 7610 women who developed breast cancer and 10 196 controls without the disease, studying the effects of 12 polymorphisms (FGFR2-rs2981582, TNRC9-rs3803662, 2q35-rs13387042, MAP3K1-rs889312, 8q24-rs13281615, 2p-rs4666451, 5p12-rs981782, CASP8-rs1045485, LSP1-rs3817198, 5q-rs30099, TGFB1-rs1982073, and ATM-rs1800054) in relation to prospectively collected information about ten established environmental risk factors (age at menarche, parity, age at first birth, breastfeeding, menopausal status, age at menopause, use of hormone replacement therapy, body-mass index, height, and alcohol consumption).   \n FINDINGS After allowance for multiple testing none of the 120 comparisons yielded significant evidence of a gene-environment interaction."
+        }
+      }
+    }
+  },
+  "papers": {
+    "13282296": {
+      "doc_id": "13282296",
+      "title": "Hypoglycemic episodes and risk of dementia in older patients with type 2 diabetes mellitus.",
+      "abstract": [
+        "CONTEXT Although acute hypoglycemia may be associated with cognitive impairment in children with type 1 diabetes, no studies to date have evaluated whether hypoglycemia is a risk factor for dementia in older patients with type 2 diabetes.   \n",
+        "OBJECTIVE To determine if hypoglycemic episodes severe enough to require hospitalization are associated with an increased risk of dementia in a population of older patients with type 2 diabetes followed up for 27 years.   \n",
+        "DESIGN, SETTING, AND PATIENTS A longitudinal cohort study from 1980-2007 of 16,667 patients with a mean age of 65 years and type 2 diabetes who are members of an integrated health care delivery system in northern California.   \n",
+        "MAIN OUTCOME MEASURE Hypoglycemic events from 1980-2002 were collected and reviewed using hospital discharge and emergency department diagnoses.",
+        "Cohort members with no prior diagnoses of dementia, mild cognitive impairment, or general memory complaints as of January 1, 2003, were followed up for a dementia diagnosis through January 15, 2007.",
+        "Dementia risk was examined using Cox proportional hazard regression models, adjusted for age, sex, race/ethnicity, education, body mass index, duration of diabetes, 7-year mean glycated hemoglobin, diabetes treatment, duration of insulin use, hyperlipidemia, hypertension, cardiovascular disease, stroke, transient cerebral ischemia, and end-stage renal disease.   \n",
+        "RESULTS At least 1 episode of hypoglycemia was diagnosed in 1465 patients (8.8%) and dementia was diagnosed in 1822 patients (11%) during follow-up; 250 patients had both dementia and at least 1 episode of hypoglycemia (16.95%).",
+        "Compared with patients with no hypoglycemia, patients with single or multiple episodes had a graded increase in risk with fully adjusted hazard ratios (HRs): for 1 episode (HR, 1.26; 95% confidence interval [CI], 1.10-1.49); 2 episodes (HR, 1.80; 95% CI, 1.37-2.36); and 3 or more episodes (HR, 1.94; 95% CI, 1.42-2.64).",
+        "The attributable risk of dementia between individuals with and without a history of hypoglycemia was 2.39% per year (95% CI, 1.72%-3.01%).",
+        "Results were not attenuated when medical utilization rates, length of health plan membership, or time since initial diabetes diagnosis were added to the model.",
+        "When examining emergency department admissions for hypoglycemia for association with risk of dementia (535 episodes), results were similar (compared with patients with 0 episodes) with fully adjusted HRs: for 1 episode (HR, 1.42; 95% CI, 1.12-1.78) and for 2 or more episodes (HR, 2.36; 95% CI, 1.57-3.55).   \n",
+        "CONCLUSIONS Among older patients with type 2 diabetes, a history of severe hypoglycemic episodes was associated with a greater risk of dementia.",
+        "Whether minor hypoglycemic episodes increase risk of dementia is unknown."
+      ]
+    },
+    "15482274": {
+      "doc_id": "15482274",
+      "title": "Ultrasound imaging for lumbar punctures and epidural catheterisations: systematic review and meta-analysis.",
+      "abstract": [
+        "OBJECTIVE To determine whether ultrasound imaging can reduce the risk of failed lumbar punctures or epidural catheterisations, when compared with standard palpation methods, and whether ultrasound imaging can reduce traumatic procedures, insertion attempts, and needle redirections.   \n",
+        "DESIGN Systematic review and meta-analysis of randomised controlled trials.   \n",
+        "DATA SOURCES Ovid Medline, Embase, and Cochrane Central Register of Controlled Trials up to May 2012, without restriction by language or publication status.   ",
+        "REVIEW METHODS Randomised trials that compared ultrasound imaging with standard methods (no imaging) in the performance of a lumbar puncture or epidural catheterisation were identified.   \n",
+        "RESULTS 14 studies with a total of 1334 patients were included (674 patients assigned to the ultrasound group, 660 to the control group).",
+        "Five studies evaluated lumbar punctures and nine evaluated epidural catheterisations.",
+        "Six of 624 procedures conducted in the ultrasound group failed; 44 of 610 procedures in the control group failed.",
+        "Ultrasound imaging reduced the risk of failed procedures (risk ratio 0.21 (95% confidence interval 0.10 to 0.43), P<0.001).",
+        "Risk reduction was similar when subgroup analysis was performed for lumbar punctures (risk ratio 0.19 (0.07 to 0.56), P=0.002) or epidural catheterisations (0.23 (0.09 to 0.60), P=0.003).",
+        "Ultrasound imaging also significantly reduced the risk of traumatic procedures (risk ratio 0.27 (0.11 to 0.67), P=0.005), the number of insertion attempts (mean difference -0.44 (-0.64 to -0.24), P<0.001), and the number of needle redirections (mean difference -1.00 (-1.24 to -0.75), P<0.001).   \n",
+        "CONCLUSIONS Ultrasound imaging can reduce the risk of failed or traumatic lumbar punctures and epidural catheterisations, as well as the number of needle insertions and redirections.",
+        "Ultrasound may be a useful adjunct for these procedures."
+      ]
+    },
+    "23513718": {
+      "doc_id": "23513718",
+      "title": "Role of soluble guanylate cyclase in dilator responses of the cerebral microcirculation.",
+      "abstract": [
+        "Responses of cerebral blood vessels to nitric oxide (NO) are mediated by soluble guanylate cyclase (sGC)-dependent and potentially by sGC-independent mechanisms.",
+        "One sGC-independent mechanism by which NO may produce vasodilatation is inhibition of formation of a vasoconstrictor metabolite produced through the cytochrome P450 pathway.",
+        "In these experiments, we examined the hypothesis that dilatation of cerebral microvessels in response to NO is dependent on activation of sGC.",
+        "Diameters of cerebral arterioles (baseline diameter=94+/-5 micrometers, mean+/-S.E.) were measured using a closed cranial window in anesthetized rabbits.",
+        "Under control conditions, YC-1 [3-(5'-hydroxymethyl-2'-furyl)-1-benzyl indazole], an NO-independent activator of sGC, produced vasodilation that was blocked by ODQ (1H-[1,2,4]oxadiazolo[4,3,-a]quinoxalin-1-one)(10 microM), an inhibitor of sGC.",
+        "These findings indicate that sGC is functionally important in cerebral arterioles.",
+        "In addition, acetylcholine (which stimulates endogenous production of NO by endothelium) produced dilatation of cerebral arterioles that was inhibited by ODQ.",
+        "For example, 1 microM acetylcholine dilated cerebral arterioles by 34+/-7 and 5+/-1% in the absence and presence of ODQ (10 microM), respectively.",
+        "Increases in arteriolar diameter in response to sodium nitroprusside (1 microM, an NO donor) were inhibited by approximately 80% by ODQ, but were not affected by 17-ODYA (10 microM) or clotrimazole (10 microM), inhibitors of the cytochrome P450 pathway.",
+        "Thus, dilatation of the cerebral microcirculation in response to exogenously applied and endogenously produced NO is dependent, in large part, on activation of sGC."
+      ]
+    },
+    "1122279": {
+      "doc_id": "1122279",
+      "title": "Endothelium-mediated relaxation of porcine collateral-dependent arterioles is improved by exercise training.",
+      "abstract": [
+        "BACKGROUND Endothelium-dependent modulation of coronary tone is impaired in the collateral-dependent coronary microcirculation.",
+        "We used a porcine model of chronic coronary occlusion and collateral development to evaluate the hypothesis that exercise training enhances endothelium-mediated relaxation and increases endothelial nitric oxide synthase (ecNOS) mRNA levels of collateral-dependent microvasculature.   \n",
+        "METHODS AND RESULTS Adult female miniature swine were subjected to chronic, progressive ameroid occlusion of the proximal left circumflex coronary artery (LCx); after 2 months, animals were randomly exposed to 16-week exercise-training (EX group; treadmill running) or sedentary (SED group; cage confinement) protocols.",
+        "After completion of EX or SED programs, coronary arterioles ( approximately 100 microm in diameter) were isolated from collateral-dependent LCx (distal to occlusion) and nonoccluded left anterior descending coronary artery (LAD) regions of each heart.",
+        "Arterioles were studied by in vitro videomicroscopy or frozen for ecNOS mRNA analysis (RT-PCR techniques).",
+        "Relaxation to the endothelium-dependent vasodilator bradykinin was decreased (P<0.05) in arterioles isolated from collateral-dependent LCx versus nonoccluded LAD regions of SED animals.",
+        "Bradykinin-mediated relaxation, however, was not different in LCx versus LAD arterioles isolated from EX animals.",
+        "Nitroprusside-induced relaxation was unaffected by either chronic occlusion or exercise.",
+        "Importantly, ecNOS mRNA expression was significantly decreased in arterioles isolated from LCx versus LAD regions of SED animals.",
+        "After training, ecNOS mRNA expression was not different between LAD and LCx arterioles.   \n",
+        "CONCLUSIONS These data indicate that exercise training enhances bradykinin-mediated relaxation of collateral-dependent LCx arterioles isolated after chronic coronary occlusion, most likely because of effects on ecNOS mRNA expression and increased production of NO."
+      ]
+    },
+    "79447": {
+      "doc_id": "79447",
+      "title": "Arteriolar function in visceral adipose tissue is impaired in human obesity.",
+      "abstract": [
+        "OBJECTIVE The purpose of this study was to characterize the relationship between adipose tissue phenotype and depot-specific microvascular function in fat.   \n",
+        "METHODS AND RESULTS In 30 obese subjects (age 42±11 years, body mass index 46±11 kg/m(2)) undergoing bariatric surgery, we intraoperatively collected visceral and subcutaneous adipose tissue and characterized depot-specific adipose phenotypes.",
+        "We assessed vasomotor function of the adipose microvasculature using videomicroscopy of small arterioles (75-250 μm) isolated from different fat compartments.",
+        "Endothelium-dependent, acetylcholine-mediated vasodilation was severely impaired in visceral arterioles, compared to the subcutaneous depot (P<0.001 by ANOVA).",
+        "Nonendothelium dependent responses to papaverine and nitroprusside were similar.",
+        "Endothelial nitric oxide synthase inhibition with N(ω)-nitro-l-arginine methyl ester reduced subcutaneous vasodilation but had no effect on severely blunted visceral arteriolar responses.",
+        "Visceral fat exhibited greater expression of proinflammatory, oxidative stress-related, hypoxia-induced, and proangiogenic genes; increased activated macrophage populations; and had a higher capacity for cytokine production ex vivo.   \n",
+        "CONCLUSIONS Our findings provide clinical evidence that the visceral microenvironment may be intrinsically toxic to arterial health providing a potential mechanism by which visceral adiposity burden is linked to atherosclerotic vascular disease.",
+        "Our findings also support the evolving concept that both adipose tissue quality and quantity may play significant roles in shaping cardiovascular phenotypes in human obesity."
+      ]
+    },
+    "23403754": {
+      "doc_id": "23403754",
+      "title": "Bioenergetic aspects of apoptosis, necrosis and mitoptosis",
+      "abstract": [
+        "In this review I summarize interrelations between bioenergetic processes and such programmed death phenomena as cell suicide (apoptosis and necrosis) and mitochondrial suicide (mitoptosis).",
+        "The following conclusions are made.",
+        "(I) ATP and rather often mitochondrial hyperpolarization (i.e. an increase in membrane potential, ΔΨ) are required for certain steps of apoptosis and necrosis.",
+        "(II) Apoptosis, even if it is accompanied by ΔΨ and [ATP] increases at its early stage, finally results in a ΔΨ collapse and ATP decrease.",
+        "(III) Moderate (about three-fold) lowering of [ATP] for short and long periods of time induces apoptosis and necrosis, respectively.",
+        "In some types of apoptosis and necrosis, the cell death is mediated by a ΔΨ-dependent overproduction of ROS by the initial (Complex I) and the middle (Complex III) spans of the respiratory chain.",
+        "ROS initiate mitoptosis which is postulated to rid the intracellular population of mitochondria from those that are ROS overproducing.",
+        "Massive mitoptosis can result in cell death due to release to cytosol of the cell death proteins normally hidden in the mitochondrial intermembrane space."
+      ]
+    },
+    "8551160": {
+      "doc_id": "8551160",
+      "title": "Mitochondria: Dynamic Organelles in Disease, Aging, and Development",
+      "abstract": [
+        "Mitochondria are the primary energy-generating system in most eukaryotic cells.",
+        "Additionally, they participate in intermediary metabolism, calcium signaling, and apoptosis.",
+        "Given these well-established functions, it might be expected that mitochondrial dysfunction would give rise to a simple and predictable set of defects in all tissues.",
+        "However, mitochondrial dysfunction has pleiotropic effects in multicellular organisms.",
+        "Clearly, much about the basic biology of mitochondria remains to be understood.",
+        "Here we discuss recent work that suggests that the dynamics (fusion and fission) of these organelles is important in development and disease."
+      ]
+    },
+    "5912283": {
+      "doc_id": "5912283",
+      "title": "Cognitive behavioral therapy vs zopiclone for treatment of chronic primary insomnia in older adults: a randomized controlled trial.",
+      "abstract": [
+        "CONTEXT Insomnia is a common condition in older adults and is associated with a number of adverse medical, social, and psychological consequences.",
+        "Previous research has suggested beneficial outcomes of both psychological and pharmacological treatments, but blinded placebo-controlled trials comparing the effects of these treatments are lacking.   \n",
+        "OBJECTIVE To examine short- and long-term clinical efficacy of cognitive behavioral therapy (CBT) and pharmacological treatment in older adults experiencing chronic primary insomnia.   \n",
+        "DESIGN, SETTING, AND PARTICIPANTS A randomized, double-blinded, placebo-controlled trial of 46 adults (mean age, 60.8 y; 22 women) with chronic primary insomnia conducted between January 2004 and December 2005 in a single Norwegian university-based outpatient clinic for adults and elderly patients.   \n",
+        "INTERVENTION CBT (sleep hygiene, sleep restriction, stimulus control, cognitive therapy, and relaxation; n = 18), sleep medication (7.5-mg zopiclone each night; n = 16), or placebo medication (n = 12).",
+        "All treatment duration was 6 weeks, and the 2 active treatments were followed up at 6 months.   \n",
+        "MAIN OUTCOME MEASURES Ambulant clinical polysomnographic data and sleep diaries were used to determine total wake time, total sleep time, sleep efficiency, and slow-wave sleep (only assessed using polysomnography) on all 3 assessment points.   \n",
+        "RESULTS CBT resulted in improved short- and long-term outcomes compared with zopiclone on 3 out of 4 outcome measures.",
+        "For most outcomes, zopiclone did not differ from placebo.",
+        "Participants receiving CBT improved their sleep efficiency from 81.4% at pretreatment to 90.1% at 6-month follow-up compared with a decrease from 82.3% to 81.9% in the zopiclone group.",
+        "Participants in the CBT group spent much more time in slow-wave sleep (stages 3 and 4) compared with those in other groups, and spent less time awake during the night.",
+        "Total sleep time was similar in all 3 groups; at 6 months, patients receiving CBT had better sleep efficiency using polysomnography than those taking zopiclone.   \n",
+        "CONCLUSION These results suggest that interventions based on CBT are superior to zopiclone treatment both in short- and long-term management of insomnia in older adults.   \n",
+        "TRIAL REGISTRATION clinicaltrials.gov Identifier: NCT00295386."
+      ]
+    },
+    "24865781": {
+      "doc_id": "24865781",
+      "title": "A comparison of pharmacological (amitriptyline HCL) and nonpharmacological (cognitive-behavioral) therapies for chronic tension headaches.",
+      "abstract": [
+        "Forty-one recurrent tension headache sufferers were randomly assigned to either cognitive-behavioral therapy (administered in a primarily home-based treatment protocol) or to amitriptyline therapy (with dosage individualized at 25, 50, or 75 mg/day).",
+        "Cognitive-behavioral therapy and amitriptyline each yielded clinically significant improvements in headache activity, both when improvement was assessed with patient daily recordings (56% and 27% reduction in headache index, respectively), and when improvement was assessed with neurologist ratings of clinical improvement (94% and 69% of patients rated at least moderately improved, respectively).",
+        "In instances where differences in treatment effectiveness were observed (headache index, somatic complaints, perceptions of control of headache activity), cognitive-behavioral therapy yielded somewhat more positive outcomes than did amitriptyline.",
+        "Neither treatment, however, eliminated headache problems."
+      ]
+    },
+    "86704258": {
+      "doc_id": "86704258",
+      "title": "Genome downsizing in polyploid plants",
+      "abstract": [
+        "All else being equal, polyploids are expected to have larger C-values (amount of DNA in the unreplicated gametic nucleus) than their diploid progenitors, increasing in direct proportion with ploidy.",
+        "This expectation is observed in some polyploid series, especially those newly formed, but there are examples suggesting that C-values in particular polyploids are less than expected.",
+        "The availability of the Angiosperm DNA C-values database (http:// www.rbgkew.org.uk/cvavhomepage.html) has allowed this question to be addressed across a broad range of angiosperms and has revealed striking results deviating from expectation: (i) mean 1C DNA amount did not increase in direct proportion with ploidy, and (ii) mean DNA amount per basic genome (calculated by dividing the 2C value by ploidy) tended to decrease with increasing ploidy.",
+        "These results suggest that loss of DNA following polyploid formation, or genome downsizing, may be a widespread phenomenon of considerable biological significance.",
+        "Recent advances in our understanding of the molecular events that take place following polyploid formation together with new data on how DNA amounts can both increase and decrease provide some insights into how genome downsizing may take place.",
+        "The nature of the evolutionary forces that may be driving DNA loss are also discussed."
+      ]
+    },
+    "7808055": {
+      "doc_id": "7808055",
+      "title": "DNA methylation age of human tissues and cell types",
+      "abstract": [
+        "BACKGROUND It is not yet known whether DNA methylation levels can be used to accurately predict age across a broad spectrum of human tissues and cell types, nor whether the resulting age prediction is a biologically meaningful measure.   \n",
+        "RESULTS I developed a multi-tissue predictor of age that allows one to estimate the DNA methylation age of most tissues and cell types.",
+        "The predictor, which is freely available, was developed using 8,000 samples from 82 Illumina DNA methylation array datasets, encompassing 51 healthy tissues and cell types.",
+        "I found that DNA methylation age has the following properties: first, it is close to zero for embryonic and induced pluripotent stem cells; second, it correlates with cell passage number; third, it gives rise to a highly heritable measure of age acceleration; and, fourth, it is applicable to chimpanzee tissues.",
+        "Analysis of 6,000 cancer samples from 32 datasets showed that all of the considered 20 cancer types exhibit significant age acceleration, with an average of 36 years.",
+        "Low age-acceleration of cancer tissue is associated with a high number of somatic mutations and TP53 mutations, while mutations in steroid receptors greatly accelerate DNA methylation age in breast cancer.",
+        "Finally, I characterize the 353 CpG sites that together form an aging clock in terms of chromatin states and tissue variance.   \n",
+        "CONCLUSIONS I propose that DNA methylation age measures the cumulative effect of an epigenetic maintenance system.",
+        "This novel epigenetic clock can be used to address a host of questions in developmental biology, cancer and aging research."
+      ]
+    },
+    "2095573": {
+      "doc_id": "2095573",
+      "title": "LDL-cholesterol concentrations: a genome-wide association study",
+      "abstract": [
+        "BACKGROUND LDL cholesterol has a causal role in the development of cardiovascular disease.",
+        "Improved understanding of the biological mechanisms that underlie the metabolism and regulation of LDL cholesterol might help to identify novel therapeutic targets.",
+        "We therefore did a genome-wide association study of LDL-cholesterol concentrations.   \n",
+        "METHODS We used genome-wide association data from up to 11,685 participants with measures of circulating LDL-cholesterol concentrations across five studies, including data for 293 461 autosomal single nucleotide polymorphisms (SNPs) with a minor allele frequency of 5% or more that passed our quality control criteria.",
+        "We also used data from a second genome-wide array in up to 4337 participants from three of these five studies, with data for 290,140 SNPs.",
+        "We did replication studies in two independent populations consisting of up to 4979 participants.",
+        "Statistical approaches, including meta-analysis and linkage disequilibrium plots, were used to refine association signals; we analysed pooled data from all seven populations to determine the effect of each SNP on variations in circulating LDL-cholesterol concentrations.   \n",
+        "FINDINGS In our initial scan, we found two SNPs (rs599839 [p=1.7x10(-15)] and rs4970834 [p=3.0x10(-11)]) that showed genome-wide statistical association with LDL cholesterol at chromosomal locus 1p13.3.",
+        "The second genome screen found a third statistically associated SNP at the same locus (rs646776 [p=4.3x10(-9)]).",
+        "Meta-analysis of data from all studies showed an association of SNPs rs599839 (combined p=1.2x10(-33)) and rs646776 (p=4.8x10(-20)) with LDL-cholesterol concentrations.",
+        "SNPs rs599839 and rs646776 both explained around 1% of the variation in circulating LDL-cholesterol concentrations and were associated with about 15% of an SD change in LDL cholesterol per allele, assuming an SD of 1 mmol/L.   INTERPRETATION We found evidence for a novel locus for LDL cholesterol on chromosome 1p13.3.",
+        "These results potentially provide insight into the biological mechanisms that underlie the regulation of LDL cholesterol and might help in the discovery of novel therapeutic targets for cardiovascular disease."
+      ]
+    },
+    "30981192": {
+      "doc_id": "30981192",
+      "title": "How to control residual cardiovascular risk despite statin treatment: focusing on HDL-cholesterol.",
+      "abstract": [
+        "Lowering low-density lipoprotein-cholesterol (LDL-C) is the primary target in the management of dyslipidemia in patients at high risk of cardiovascular disease.",
+        "However, patients who have achieved LDL-C levels below the currently recommended targets may still experience cardiovascular events.",
+        "This may result, in part, from elevated triglyceride (TG) levels and low levels of high-density lipoprotein-cholesterol (HDL-C).",
+        "Low HDL-C and high TG levels are common and are recognized as independent risk factors for cardiovascular morbidity and mortality.",
+        "Furthermore, atherogenic dyslipidemia, characterized by low levels of HDL-C, high TG, and small, dense LDL particles, is a typical phenotype of dyslipidemia in subjects with insulin resistance and metabolic syndrome.",
+        "Therefore, to reduce further the risk of coronary heart disease (CHD), raising HDL-C and lowering TG may be the secondary therapeutic target for patients who achieve LDL-C levels below the currently recommended targets but are still at risk of CHD.",
+        "However, whether increasing HDL-C levels alone reduces CHD has not yet been confirmed in large randomized clinical trials, and whether functional HDL is more important than HDL-C in reducing CHD remains controversial.",
+        "Large CHD endpoint trials that include many patients with diabetes are underway to compare combination treatments with statin and niacin, fibrates, or cholesteryl ester transfer protein inhibitors with statin alone treatments.",
+        "In this review, we discuss the rationale and importance of increasing HDL-C levels with and without lowering TG levels in the treatment and prevention of cardiovascular events."
+      ]
+    },
+    "23460562": {
+      "doc_id": "23460562",
+      "title": "Early life compartmentalization of human T cell differentiation and regulatory function in mucosal and lymphoid tissues",
+      "abstract": [
+        "It is unclear how the immune response in early life becomes appropriately stimulated to provide protection while also avoiding excessive activation as a result of diverse new antigens.",
+        "T cells are integral to adaptive immunity; mouse studies indicate that tissue localization of T cell subsets is important for both protective immunity and immunoregulation.",
+        "In humans, however, the early development and function of T cells in tissues remain unexplored.",
+        "We present here an analysis of lymphoid and mucosal tissue T cells derived from pediatric organ donors in the first two years of life, as compared to adult organ donors, revealing early compartmentalization of T cell differentiation and regulation.",
+        "Whereas adult tissues contain a predominance of memory T cells, in pediatric blood and tissues the main subset consists of naive recent thymic emigrants, with effector memory T cells (T(EM)) found only in the lungs and small intestine.",
+        "Additionally, regulatory T (T(reg)) cells comprise a high proportion (30-40%) of CD4(+) T cells in pediatric tissues but are present at much lower frequencies (1-10%) in adult tissues.",
+        "Pediatric tissue T(reg) cells suppress endogenous T cell activation, and early T cell functionality is confined to the mucosal sites that have the lowest T(reg):T(EM) cell ratios, which suggests control in situ of immune responses in early life."
+      ]
+    },
+    "3155731": {
+      "doc_id": "3155731",
+      "title": "Tissue-resident memory T cells: local specialists in immune defence",
+      "abstract": [
+        "T cells have crucial roles in protection against infection and cancer.",
+        "Although the trafficking of memory T cells around the body is integral to their capacity to provide immune protection, studies have shown that specialization of some memory T cells into unique tissue-resident subsets gives the host enhanced regional immunity.",
+        "In recent years, there has been considerable progress in our understanding of tissue-resident T cell development and function, revealing mechanisms for enhanced protective immunity that have the potential to influence rational vaccine design.",
+        "This Review discusses the major advances and the emerging concepts in this field, summarizes what is known about the differentiation and the protective functions of tissue-resident memory T cells in different tissues in the body and highlights key unanswered questions."
+      ]
+    },
+    "18340282": {
+      "doc_id": "18340282",
+      "title": "Gene–environment interactions in 7610 women with breast cancer: prospective evidence from the Million Women Study",
+      "abstract": [
+        "BACKGROUND Information is scarce about the combined effects on breast cancer incidence of low-penetrance genetic susceptibility polymorphisms and environmental factors (reproductive, behavioural, and anthropometric risk factors for breast cancer).",
+        "To test for evidence of gene-environment interactions, we compared genotypic relative risks for breast cancer across the other risk factors in a large UK prospective study.   \n",
+        "METHODS We tested gene-environment interactions in 7610 women who developed breast cancer and 10 196 controls without the disease, studying the effects of 12 polymorphisms (FGFR2-rs2981582, TNRC9-rs3803662, 2q35-rs13387042, MAP3K1-rs889312, 8q24-rs13281615, 2p-rs4666451, 5p12-rs981782, CASP8-rs1045485, LSP1-rs3817198, 5q-rs30099, TGFB1-rs1982073, and ATM-rs1800054) in relation to prospectively collected information about ten established environmental risk factors (age at menarche, parity, age at first birth, breastfeeding, menopausal status, age at menopause, use of hormone replacement therapy, body-mass index, height, and alcohol consumption).   \n",
+        "FINDINGS After allowance for multiple testing none of the 120 comparisons yielded significant evidence of a gene-environment interaction.",
+        "By contrast with previous suggestions, there was little evidence that the genotypic relative risks were affected by use of hormone replacement therapy, either overall or for oestrogen-receptor-positive disease.",
+        "Only one of the 12 polymorphisms was correlated with any of the ten other risk factors: carriers of the high-risk C allele of MAP3K1-rs889312 were significantly shorter than non-carriers (mean height 162.4 cm [95% CI 162.1-162.7] vs 163.1 cm [162.9-163.2]; p=0.01 after allowance for multiple testing).   \n",
+        "INTERPRETATION Risks of breast cancer associated with low-penetrance susceptibility polymorphisms do not vary significantly with these ten established environmental risk factors.   \n",
+        "FUNDING Cancer Research UK and the UK Medical Research Council."
+      ]
+    },
+    "21874312": {
+      "doc_id": "21874312",
+      "title": "Risk for breast cancer development determined by mammographic parenchymal pattern.",
+      "abstract": [
+        "A classification of risk for developing breast cancer has been devised based solely on the appearance of the breast parenchyma by mammography.",
+        "Four groups of patients were isolated.",
+        "The study encompassed a five-year period and was done by reviewing the mammograms of all women over the age of 30 who had been examined at Hutzel Hospital, Detroit.",
+        "The average time of followup would be approximately 2 1/2 years.",
+        "Four groups had an incidence of developing breast cancer of 0.1, 0.4, 1.7, and 2.2.",
+        "These parenchymal patterns are described and criteria for their identification are given."
+      ]
+    }
+  }
+}

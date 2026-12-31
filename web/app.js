@@ -26,11 +26,13 @@ const row = (...children) => text("div", "row", ...children);
 const claim = $("claim");
 const output = $("output");
 const dialog = $("dialog");
+const demo = document.body.dataset.demo === "examples";
+let snapshot;
 let model;
 let busy = false;
 let active;
 let records = [];
-const historyKey = "veritas.checks.1";
+const historyKey = demo ? "veritas.demo.1" : "veritas.checks.1";
 try {
   const saved = JSON.parse(sessionStorage.getItem(historyKey) || "[]");
   if (Array.isArray(saved)) records = saved;
@@ -55,6 +57,18 @@ async function request(url, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30000);
   try {
+    if (demo) {
+      if (!snapshot) {
+        const saved = await fetch(new URL("./examples.json", import.meta.url), {signal:controller.signal});
+        if (!saved.ok) throw Error("Could not load the saved examples.");
+        snapshot = await saved.json();
+      }
+      if (url === "/model") return snapshot.model;
+      if (url.startsWith("/papers/")) return snapshot.papers[url.split("/").pop()];
+      const result = snapshot.results[JSON.parse(options.body).claim];
+      if (!result) throw Error("Select one of the nine demo claims.");
+      return result;
+    }
     const response = await fetch(url, {...options, signal:controller.signal});
     if (response.status === 503) throw Error("The model is checking another claim. Please try again in a moment.");
     if (response.status === 422) throw Error("Enter a claim of 3–500 characters containing words.");
@@ -70,7 +84,7 @@ async function request(url, options = {}) {
 async function loadModel() {
   try {
     model = await request("/model", {cache:"no-store"});
-    $("health").textContent = "Model online";
+    $("health").textContent = demo ? "Saved results" : "Model online";
     $("health").className = "online";
     $("version").textContent = model.version;
     $("corpus").textContent = model.corpus_size.toLocaleString("en-US") + " abstracts";
@@ -96,8 +110,8 @@ dialog.addEventListener("click", event => {
       event.clientY < box.top || event.clientY > box.bottom) dialog.close();
 });
 $("help").onclick = () => showDialog("How Veritas works",
-  text("h3", "", "1. Enter one scientific claim"),
-  note("Use a specific statement in English. Choose an example to edit it, then select Verify claim or press Ctrl or ⌘ + Enter."),
+  text("h3", "", demo ? "1. Choose an example" : "1. Enter one scientific claim"),
+  note(demo ? "This demo shows saved v4 predictions. Select a claim, then View result. Use Shuffle for more examples or Run locally to check your own claims." : "Use a specific statement in English. Choose an example to edit it, then select Verify claim or press Ctrl or ⌘ + Enter."),
   text("h3", "", "2. Search the literature"),
   note("Veritas combines keyword search with semantic similarity across a fixed SciFact collection. It ranks candidate sentences for relevance."),
   text("h3", "", "3. Interpret the prediction"),
@@ -107,14 +121,14 @@ $("help").onclick = () => showDialog("How Veritas works",
 
 const samples = [
   ["Neuroscience","brain","Hypoglycemia increases the risk of dementia."],
-  ["Genetics","dna","Breast cancer development is determined exclusively by genetic factors."],
+  ["Radiology","scan","Ultrasound guidance significantly raises the number of traumatic procedures when attempting needle insertion."],
   ["Cardiology","heart","Arterioles have a larger lumen diameter than venules."],
   ["Cell biology","flask","Mitochondria are uninvolved in apoptosis."],
   ["Sleep science","brain","Insomnia can be effectively treated with cognitive behavioral therapy."],
   ["Genetics","dna","The amount of publicly available DNA data doubles every 10 years."],
   ["Cardiology","heart","LDL cholesterol has no involvement in the development of cardiovascular disease."],
   ["Immunology","flask","In adult tissue, most T cells are memory T cells."],
-  ["Genetics","dna","AIRE is expressed in some skin tumors."]
+  ["Genetics","dna","Breast cancer development is determined exclusively by genetic factors."]
 ];
 let group = 0;
 function examples() {
@@ -132,6 +146,10 @@ $("shuffle").onclick = () => {
 };
 
 function updateInput() {
+  if (demo) {
+    $("count").hidden = true;
+    $("submit").disabled = !claim.value || busy;
+  }
   $("count").textContent = claim.value.length + " / 500";
   $("clear").hidden = !claim.value || busy;
   $("error").hidden = true;
@@ -151,10 +169,10 @@ function edit(value) {
 function setBusy(state) {
   busy = state;
   if (!$("history").hidden) historyList();
-  claim.readOnly = state;
+  claim.readOnly = demo || state;
   $("clear").hidden = state || !claim.value;
   $("submit").disabled = state;
-  $("submit").replaceChildren(...(state ? ["Verifying",text("span","spinner")] : ["Verify claim",icon("arrow")]));
+  $("submit").replaceChildren(...(state ? ["Verifying",text("span","spinner")] : [demo ? "View result" : "Verify claim",icon("arrow")]));
   $("examples").hidden = state || !!active;
   $("composer").setAttribute("aria-busy", String(state));
 }
@@ -180,7 +198,7 @@ $("composer").onsubmit = async event => {
   output.hidden = true;
   $("error").hidden = true;
   setBusy(true);
-  $("announcement").textContent = "Searching the SciFact corpus and evaluating evidence.";
+  $("announcement").textContent = demo ? "Loading saved result." : "Searching the SciFact corpus and evaluating evidence.";
   try {
     const result = await request("/verify", {
       method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({claim:value})
@@ -243,7 +261,7 @@ function showResult(check) {
     cards.append(text("details","", text("summary","","Model context · Paper "+candidate.context.doc_id),
       note(candidate.context.text)));
   }
-  output.replaceChildren(heading("Verification result",button("subtle",()=>edit(""),"New claim",icon("arrow"))),
+  output.replaceChildren(heading("Verification result",button("subtle",()=>edit(""),demo ? "More examples" : "New claim",icon("arrow"))),
     text("div","panel split",summary,chart),
     heading("Retrieved evidence",text("span","muted",evidence.length + (evidence.length===1?" passage":" passages"))),
     cards, note("Evidence comes from SciFact. A retrieved sentence may be unrelated to the claim. Read each abstract in context."));
@@ -313,6 +331,13 @@ function insights(info) {
       text("h3","",percent(m.ece10)+" expected calibration error"),
       note("Veritas recommends review below "+percent(info.review_threshold)+" confidence. A confidence score describes model uncertainty, not scientific certainty."),
       note("Development claims informed model design. Results may differ on new topics or papers.")));
+  if (info.version === "v4" && m.n === 300 && m.coverage_at_80 === 91/300 && m.accuracy_at_80 === 84/91) {
+    const plot = text("img", "coverage");
+    plot.src = new URL("./coverage.svg", import.meta.url);
+    plot.alt = "At 0.70, 149 claims pass with 83.9% accuracy. At 0.80, 91 pass with 92.3% accuracy.";
+    $("performance").append(heading("Coverage vs. accuracy"), plot,
+      note("Each label marks a confidence threshold. At 0.80, 209 of 300 claims need review. Lowering it to 0.70 saves 58 reviews and leaves 17 more errors unflagged. These are development results."));
+  }
 }
 
 function route() {
@@ -329,6 +354,7 @@ function route() {
 window.addEventListener("hashchange",route);
 route();
 examples();
+if (demo) claim.value = samples[1][2];
 updateInput();
 loadModel();
 

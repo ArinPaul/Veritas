@@ -2,25 +2,28 @@
 
 Veritas checks scientific claims against **5,183 research abstracts** from [SciFact](https://aclanthology.org/2020.emnlp-main.609/). It returns a verdict, calibrated class probabilities, candidate evidence with paper and sentence IDs, and a flag for human review.
 
-**[Frontend walkthrough](PHASE15.md) · [Results](#results) · [Run locally](#run-locally) · [Model experiments](PHASE13B.md) · [MLflow registry](PHASE14.md)**
+**[Frontend walkthrough](docs/PHASE15.md) · [Results](#results) · [Run locally](#run-locally) · [Model experiments](docs/PHASE13B.md) · [MLflow registry](docs/PHASE14.md)**
 
 The browser workspace lets you edit example claims, inspect highlighted evidence in each abstract, revisit checks in the current tab and explore the model’s confusion matrix. FastAPI serves the interface and model together.
 
-## What changed when the model learned to detect contradictions?
+## A contradiction you can inspect
 
-Consider the benchmark claim *“Breast cancer development is determined exclusively by genetic factors.”* The word **exclusively** matters. Veritas v2 returned insufficient evidence. V4 predicted a contradiction and requested review.
+**Claim** · “Ultrasound guidance significantly raises the number of traumatic procedures when attempting needle insertion.”
 
-```json
-{
-  "version": "v4",
-  "prediction": "CONTRADICT",
-  "review_required": true,
-  "probabilities": {"CONTRADICT": 0.6131, "SUPPORT": 0.0315, "NEI": 0.3554},
-  "candidate": {"doc_id": "18340282", "sentence_id": 2}
-}
-```
+**Retrieved evidence** · “Ultrasound imaging also significantly reduced the risk of traumatic procedures (risk ratio 0.27 (0.11 to 0.67), P=0.005)…”
 
-This is an abbreviated response for SciFact claim 185. The selected sentence describes a study design. A reviewer still needs to examine the surrounding text. The API includes that context and two alternate candidates. NEI means the available evidence is insufficient to decide.
+V4 predicts **CONTRADICT at 87.73%**. The claim says *raises* and the annotated sentence says *reduced*. The [study](https://pubmed.ncbi.nlm.nih.gov/23532866/) covers lumbar punctures and epidural catheterisations. That scope matters when interpreting the broader claim. In the verifier, choose **Radiology → Verify claim → Read abstract**. SciFact claim 1339 maps to paper 15482274, sentence 10 (API index 9).
+
+## Repository map
+
+| Directory | Start here |
+|---|---|
+| [src/](src/) | [FastAPI](src/api.py), [retrieval](src/evidence.py), [ensemble inference](src/ensemble.py) and [registry](src/registry.py) |
+| [experiments/](experiments/) | [Training and selection](experiments/train_ensemble.py), [baseline and error analysis](experiments/review.py) |
+| [tests/](tests/) | Offline unit tests and opt-in model parity checks |
+| [docs/](docs/) | [Evaluation guide](docs/evaluation.md), experiment history and local operation |
+| [reports/](reports/) | Aggregate results, grouped validation and release manifests |
+| [web/](web/) | Interactive verifier, evidence reader and model insights |
 
 ## Architecture
 
@@ -45,7 +48,7 @@ flowchart LR
 
 ## Results
 
-Run `python3 results.py` to inspect aggregate scores with no additional dependencies. All rows use the same 300 labeled development claims and a custom three-way claim classification task. C-recall and C-precision refer to the contradiction class. Lower expected calibration error (ECE) is better.
+Run `python3 experiments/results.py` to inspect aggregate scores with no additional dependencies. All rows use the same 300 labeled development claims and a custom three-way claim classification task. C-recall and C-precision refer to the contradiction class. Lower expected calibration error (ECE) is better.
 
 | Release | Accuracy | Macro F1 | C-recall | C-precision | ECE |
 |---|---:|---:|---:|---:|---:|
@@ -54,9 +57,19 @@ Run `python3 results.py` to inspect aggregate scores with no additional dependen
 | [v3 · Domain adaptation](reports/v3.json) | 64.00% | 0.601 | 35.94% | 53.49% | 0.066 |
 | [v4 · DeBERTa ensemble](reports/v4.json) | **67.33%** | **0.661** | **57.81%** | **61.67%** | 0.069 |
 
+**Matched baseline.** Frozen DeBERTa on the same top sentence scored 57.67% accuracy and 0.570 macro F1. Full v4 gained 9.67 percentage points in accuracy. Contradiction precision increased from 48.68% to 61.67% at equal recall. V4 also uses context and other candidates. [See all three baselines](docs/evaluation.md#2-what-does-the-classifier-add).
+
+**Validation gap.** The selected configuration scored 75.10% across four citation-grouped folds and 67.33% on dev. Matching dev label frequencies leaves validation at 75.15%. The biggest subgroup drop occurs when the annotated sentence makes the shortlist but loses reranking. [Gap analysis](docs/evaluation.md#4-why-validation-looks-better).
+
 **V4 caught 37 of 64 contradictions, up from 24 in v2.** It also lost five correct support predictions and three correct NEI predictions. The paired bootstrap interval for the accuracy change spans −3.0 to +6.3 percentage points. Overall accuracy on the 104 claims with unseen citations stayed at 61.54%.
 
-Hybrid document recall@10 reached **94.10%** on 188 evidence-bearing claims. The top sentence matched an annotation on only **55.32%** of those claims. Finding the right paper leaves a substantial evidence-selection problem.
+Hybrid document recall@10 reached **94.10%** on 188 evidence-bearing claims. The top sentence matched an annotation on only **55.32%** of those claims. The annotated sentence was missing from all three candidates on 54 claims. A wider experimental shortlist recovered 21 of those. Adding features to the existing reranker gained only one net top hit. [Evidence experiments](docs/evaluation.md#3-where-evidence-disappears).
+
+### How often does v4 ask for review?
+
+![Coverage versus accuracy at different thresholds on 300 SciFact dev claims](web/coverage.svg)
+
+At the **0.80** cutoff, 84 of 91 unflagged predictions were correct (92.31%). The other 209 claims went to review. Lowering the cutoff to 0.70 would save 58 reviews but leave 17 more errors unflagged. We retain 0.80 for the demo because it prioritizes accuracy among unflagged claims. [Review trade-offs and reproduction](docs/evaluation.md) · [Full threshold sweep](reports/v4-review.json)
 
 [Error analysis](reports/v4-audit.json) · [Grouped cross-validation](reports/v4-search.json) · [Local HTTP benchmark](reports/v4-loopback.json)
 
@@ -67,6 +80,7 @@ Use Python 3.12 and Bash. The unit suite runs without downloading SciFact or mod
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
+export PYTHONPATH="$PWD/src:$PWD/experiments"
 python -m pip install -r requirements-tracking.txt
 python -m unittest -v
 ```
@@ -77,7 +91,7 @@ From a fresh checkout, run the following. The first command downloads the datase
 
 ```bash
 bash reproduce.sh
-RUN=runs/v4 python -m uvicorn api:app --host 127.0.0.1 --port 8077 --no-access-log
+RUN=runs/v4 python -m uvicorn --app-dir src api:app --host 127.0.0.1 --port 8077 --no-access-log
 ```
 
 Or, after building the models, run the service in Docker.
@@ -94,7 +108,7 @@ Open [Swagger UI](http://127.0.0.1:8077/docs) locally or send a claim.
 ```bash
 curl -fsS http://127.0.0.1:8077/verify \
   -H 'Content-Type: application/json' \
-  -d '{"claim":"Breast cancer development is determined exclusively by genetic factors."}'
+  -d '{"claim":"Ultrasound guidance significantly raises the number of traumatic procedures when attempting needle insertion."}'
 ```
 
 ### Compare experiments
@@ -102,24 +116,24 @@ curl -fsS http://127.0.0.1:8077/verify \
 After reproduction, import the local releases and start the dashboard. The optional v3 experiment is documented separately.
 
 ```bash
-python mlops.py sync v1 v2 v4
-python mlops.py compare
+python src/mlops.py sync v1 v2 v4
+python src/mlops.py compare
 bash mlflow-ui.sh
 ```
 
-Open [MLflow](http://127.0.0.1:5055/) and select **Veritas-SciFact**. The [registry guide](PHASE14.md) covers registration, prediction checks, promotion and rollback.
+Open [MLflow](http://127.0.0.1:5055/) and select **Veritas-SciFact**. The [registry guide](docs/PHASE14.md) covers registration, prediction checks, promotion and rollback.
 
 ## Engineering notes
 
 | Question | Read | Implementation |
 |---|---|---|
-| How do retrieval and calibration work? | [Baseline](BASELINE.md) | [Engine](engine.py) |
-| How are hard negatives mined? | [Evidence selection](PHASE13.md) | [Fusion](fusion.py) |
-| Which experiments improved contradiction recall? | [Ablations](PHASE13B.md) | [Training](train_ensemble.py) |
-| How does a model reach serving? | [MLOps](PHASE14.md) | [Registry](registry.py) · [API](api.py) |
+| How do retrieval and calibration work? | [Baseline](docs/BASELINE.md) | [Engine](src/engine.py) |
+| How are hard negatives mined? | [Evidence selection](docs/PHASE13.md) | [Fusion](src/fusion.py) |
+| Which experiments improved contradiction recall? | [Ablations](docs/PHASE13B.md) | [Training](experiments/train_ensemble.py) |
+| How does a model reach serving? | [MLOps](docs/PHASE14.md) | [Registry](src/registry.py) · [API](src/api.py) |
 
 ## Scope and limitations
 
 The benchmark is a fixed collection of scientific abstracts. Development data informed experiment design, and related claims can cite the same papers. These numbers measure development performance under the custom label mapping. Official SciFact scoring also evaluates rationale sets. Confidence is an estimate of model behavior. Keep human review in the loop and avoid clinical use.
 
-The repository contains code and aggregate metrics. Datasets, model weights, per-claim predictions, local databases and MLflow artifacts stay outside Git. See the [SciFact distribution](https://github.com/allenai/scifact), [MiniLM encoder](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [reranker](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2), [MiniLM NLI](https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768) and [DeBERTa NLI](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli) for upstream documentation and terms.
+The static preview uses nine saved examples and their source abstracts. Full datasets, model weights, complete prediction logs, local databases and MLflow artifacts stay outside Git. See the [SciFact distribution](https://github.com/allenai/scifact), [MiniLM encoder](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [reranker](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2), [MiniLM NLI](https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768) and [DeBERTa NLI](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli) for upstream documentation and terms.

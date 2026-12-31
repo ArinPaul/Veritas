@@ -2,7 +2,7 @@
 
 ## 1. Diagnose the failure
 
-Read [the v1 audit](reports/v1-audit.json). On 188 claims with annotated evidence, the retriever missed every relevant paper only nine times. In another 82 cases it retrieved a relevant paper but selected the wrong sentence. On the 112 claims with insufficient evidence (NEI), it predicted a definite verdict 76 times. This motivated two changes, a supervised sentence ranker and a claim classifier that can account for weak evidence.
+Read [the v1 audit](../reports/v1-audit.json). On 188 claims with annotated evidence, the retriever missed every relevant paper only nine times. In another 82 cases it retrieved a relevant paper but selected the wrong sentence. On the 112 claims with insufficient evidence (NEI), it predicted a definite verdict 76 times. This motivated two changes, a supervised sentence ranker and a claim classifier that can account for weak evidence.
 
 ## 2. Preserve the evaluation boundary
 
@@ -10,13 +10,13 @@ Reuse the v1 NLI weights trained on 630 claims. Divide the other 173 official tr
 
 ## 3. Mine difficult examples
 
-[The extractor](evidence.py) computes the same hybrid top ten as v1. For efficiency, it considers the top four papers, shortlisting four sentences from each of the first two and two from each remaining paper. It combines cross-encoder score, reciprocal rank, position and lexical coverage to shortlist three sentences. Both the original NLI model and the tuned v1 model score each independently.
+[The extractor](../src/evidence.py) computes the same hybrid top ten as v1. For efficiency, it considers the top four papers, shortlisting four sentences from each of the first two and two from each remaining paper. It combines cross-encoder score, reciprocal rank, position and lexical coverage to shortlist three sentences. Both the original NLI model and the tuned v1 model score each independently.
 
-[The trainer](phase13.py) matches each candidate against annotated document and sentence IDs. The resulting 378 positives and 1,512 negatives include tempting passages selected by the retrieval pipeline. Some unannotated passages may still be relevant. These are weak negatives. The extractor never receives citations or labels during inference.
+[The trainer](../experiments/phase13.py) matches each candidate against annotated document and sentence IDs. The resulting 378 positives and 1,512 negatives include tempting passages selected by the retrieval pipeline. Some unannotated passages may still be relevant. These are weak negatives. The extractor never receives citations or labels during inference.
 
 ## 4. Compare the heads
 
-[The fusion code](fusion.py) fits a linear relevance model on standardized retrieval, position, overlap, cross-encoder and frozen NLI features. It orders sentences by their predicted relevance log odds. A separate three-class logistic regression learns how to combine retrieval signals and both NLI models. For three candidates, it adds a relevance-weighted average and per-class maximum of the sentence logits. This aggregates predictions across sentences without assuming the sentences form a coherent paragraph. The transformer weights stay fixed during Phase 13. The tuned NLI features are in-sample for fitting the second head, which can cause overfitting. A future experiment could generate out-of-fold features.
+[The fusion code](../src/fusion.py) fits a linear relevance model on standardized retrieval, position, overlap, cross-encoder and frozen NLI features. It orders sentences by their predicted relevance log odds. A separate three-class logistic regression learns how to combine retrieval signals and both NLI models. For three candidates, it adds a relevance-weighted average and per-class maximum of the sentence logits. This aggregates predictions across sentences without assuming the sentences form a coherent paragraph. The transformer weights stay fixed during Phase 13. The tuned NLI features are in-sample for fitting the second head, which can cause overfitting. A future experiment could generate out-of-fold features.
 
 | Variant | Correct on 93 validation claims | Macro F1 |
 |---|---:|---:|
@@ -31,7 +31,7 @@ Ranking alone improved sentence hit rate from 47.1% to 75.0% but reduced accurac
 
 ## 5. Check the development results
 
-[Full metrics and selection table](reports/v2.json) · [Error audit](reports/v2-audit.json)
+[Full metrics and selection table](../reports/v2.json) · [Error audit](../reports/v2-audit.json)
 
 | Metric | v1 | v2 |
 |---|---:|---:|
@@ -60,16 +60,17 @@ Starting from the [v1 artifacts](BASELINE.md), use the following on a fresh chec
 
 ```bash
 source .venv/bin/activate
-python cache_features.py
-python phase13.py
-python audit.py runs/v2
+export PYTHONPATH="$PWD/src:$PWD/experiments"
+python experiments/cache_features.py
+python experiments/phase13.py
+python experiments/audit.py runs/v2
 RUN=runs/v2 INTEGRATION=1 python -m unittest -v
 bash package-v2.sh
 docker compose -f compose.yaml -f compose.v2.yaml up --build -d --wait
 curl -fsS http://127.0.0.1:8077/ready
 ```
 
-The v2 service includes the top candidate and two alternatives. With both bundles staged, restore v1 using `docker compose -f compose.yaml up --build -d --wait`. To run v2 outside Docker, use `RUN=runs/v2 python -m uvicorn api:app --host 127.0.0.1 --port 8077 --no-access-log` after stopping the container.
+The v2 service includes the top candidate and two alternatives. With both bundles staged, restore v1 using `docker compose -f compose.yaml up --build -d --wait`. To run v2 outside Docker, use `RUN=runs/v2 python -m uvicorn --app-dir src api:app --host 127.0.0.1 --port 8077 --no-access-log` after stopping the container.
 
 ## 7. Prioritize the next experiment
 

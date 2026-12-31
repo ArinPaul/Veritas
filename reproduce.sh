@@ -8,15 +8,18 @@ for run in runs/v1 runs/v2 runs/v4; do
     exit 1
   fi
 done
+export PYTHONPATH="$PWD/src:$PWD/experiments"
 bash setup.sh
 bash models.sh
 bash deberta.sh
-python experiment.py build
-python experiment.py train --run runs/v1
-python experiment.py evaluate --run runs/v1
-python cache_features.py
-python phase13.py
-python cache_strong.py
-python train_ensemble.py
-python audit.py runs/v4
+python experiments/experiment.py build
+python experiments/experiment.py train --run runs/v1
+python experiments/experiment.py evaluate --run runs/v1
+python experiments/cache_features.py
+python experiments/phase13.py
+python experiments/cache_strong.py
+python experiments/train_ensemble.py
+python experiments/audit.py runs/v4
+python experiments/review.py
+python experiments/coverage_plot.py
 RUN=runs/v4 INTEGRATION=1 python -m unittest -v

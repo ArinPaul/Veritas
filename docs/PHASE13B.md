@@ -1,10 +1,10 @@
 # Phase 13B · Finding contradictions in scientific claims
 
-[Live API](http://127.0.0.1:8077/docs) · [v4 report](reports/v4.json) · [Grouped validation](reports/v4-search.json) · [Error audit](reports/v4-audit.json) · [Serving benchmark](reports/v4-loopback.json)
+[Live API](http://127.0.0.1:8077/docs) · [v4 report](../reports/v4.json) · [Grouped validation](../reports/v4-search.json) · [Error audit](../reports/v4-audit.json) · [Serving benchmark](../reports/v4-loopback.json)
 
 ## 1. Establish the baseline
 
-Start with the confusion matrix in [v2](reports/v2.json). Rows represent gold labels and columns represent predictions. Of 64 contradictions, 24 were detected, 17 were called SUPPORT and 23 were called NEI. The goal is to recover misses while controlling false accusations of contradiction.
+Start with the confusion matrix in [v2](../reports/v2.json). Rows represent gold labels and columns represent predictions. Of 64 contradictions, 24 were detected, 17 were called SUPPORT and 23 were called NEI. The goal is to recover misses while controlling false accusations of contradiction.
 
 | Development metric | v2 | v3 experiment | v4 deployed |
 |---|---:|---:|---:|
@@ -18,25 +18,25 @@ Precision asks how many predicted contradictions were correct (37 of 60). Recall
 
 ## 2. Separate selection, calibration and evaluation
 
-Use the existing 630 fitting and 93 validation claims for a new 723-claim training pool. Keep the other 80 claims for temperature scaling. In [phase13b.py](phase13b.py), group claims into connected components by cited paper ID. If A shares a citation with B and B shares one with C, all three stay together. Balance four folds by component size. Refit supervised components within each fold. Pool the held-out predictions for each configuration.
+Use the existing 630 fitting and 93 validation claims for a new 723-claim training pool. Keep the other 80 claims for temperature scaling. In [phase13b.py](../experiments/phase13b.py), group claims into connected components by cited paper ID. If A shares a citation with B and B shares one with C, all three stay together. Balance four folds by component size. Refit supervised components within each fold. Pool the held-out predictions for each configuration.
 
 The 300 official development claims informed previous error analysis, including the decision to try a second model after v3. Treat these as development results. Validation scores are also optimistic for the selected configuration. Reserve a fresh evaluation set for future claims of generalization.
 
 ## 3. Understand the unsuccessful experiment
 
-[cache_context.py](cache_context.py) encodes a sentence and a second view containing title and neighboring sentences. [reasoning.py](reasoning.py) exposes the last MiniLM feed-forward block and classifier. Fine-tune them on SciFact for three epochs with AdamW, learning rate 0.00003, batch size 48, seed 42. Freeze attention and earlier layers to reuse their representations.
+[cache_context.py](../experiments/cache_context.py) encodes a sentence and a second view containing title and neighboring sentences. [reasoning.py](../src/reasoning.py) exposes the last MiniLM feed-forward block and classifier. Fine-tune them on SciFact for three epochs with AdamW, learning rate 0.00003, batch size 48, seed 42. Freeze attention and earlier layers to reuse their representations.
 
-The [24-way comparison](reports/v3-search.json) varied explicit window features, language cues, contradiction weight and neural blending. Both views entered block training, even when only a sentence was used at inference. The [selected v3](reports/v3.json) lost five correct predictions relative to v2. Its temperature and scores are archived for analysis. It was never promoted to the API.
+The [24-way comparison](../reports/v3-search.json) varied explicit window features, language cues, contradiction weight and neural blending. Both views entered block training, even when only a sentence was used at inference. The [selected v3](../reports/v3.json) lost five correct predictions relative to v2. Its temperature and scores are archived for analysis. It was never promoted to the API.
 
 ## 4. Compare a stronger NLI model
 
-V4 keeps the hybrid candidate generator, uses original frozen MiniLM scores and adds [DeBERTa-v3-base NLI](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli). The v1 tuned logits in the old cache are ignored because v1 trained on some of the new validation folds. [strong.py](strong.py) maps DeBERTa's output indices 2, 0, 1 to CONTRADICT, SUPPORT, NEI.
+V4 keeps the hybrid candidate generator, uses original frozen MiniLM scores and adds [DeBERTa-v3-base NLI](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli). The v1 tuned logits in the old cache are ignored because v1 trained on some of the new validation folds. [strong.py](../src/strong.py) maps DeBERTa's output indices 2, 0, 1 to CONTRADICT, SUPPORT, NEI.
 
 Score each of the three candidate sentences. Separately score the title and previous, current and following sentences around the first retrieval candidate. The prompt pair is truncated at 256 tokens. This context can come from a different paper than the top reranked candidate, so the API includes its document ID.
 
-[ensemble.py](ensemble.py) builds a supervised sentence ranker and a claim classifier using relevance, NLI, negation, directional language and numeric mismatch. These language cues are fallible inputs to a learned model. For example, an increase in an inhibitor can reduce an outcome. A keyword alone cannot settle that relationship.
+[ensemble.py](../src/ensemble.py) builds a supervised sentence ranker and a claim classifier using relevance, NLI, negation, directional language and numeric mismatch. These language cues are fallible inputs to a learned model. For example, an increase in an inhibitor can reduce an outcome. A keyword alone cannot settle that relationship.
 
-[train_ensemble.py](train_ensemble.py) compares 24 configurations. Selection requires at least 60% contradiction recall and 55% precision on pooled validation predictions, then maximizes accuracy plus half the contradiction F1. The winning 1.4× weight makes a contradiction example contribute 40% more cross-entropy than a support or NEI example. Both transformer backbones stay frozen in v4. Training updates the two supervised heads.
+[train_ensemble.py](../experiments/train_ensemble.py) compares 24 configurations. Selection requires at least 60% contradiction recall and 55% precision on pooled validation predictions, then maximizes accuracy plus half the contradiction F1. The winning 1.4× weight makes a contradiction example contribute 40% more cross-entropy than a support or NEI example. Both transformer backbones stay frozen in v4. Training updates the two supervised heads.
 
 | Grouped validation ablation | Accuracy | Contradiction recall | Contradiction precision |
 |---|---:|---:|---:|
@@ -59,32 +59,33 @@ Start with v2 and the cached features from [Phase 13](PHASE13.md). On a clean ch
 
 ```bash
 source .venv/bin/activate
+export PYTHONPATH="$PWD/src:$PWD/experiments"
 # Optional historical experiment
-python cache_context.py
-python phase13b.py
-python release13b.py
+python experiments/cache_context.py
+python experiments/phase13b.py
+python experiments/release13b.py
 
 # Winning pipeline
 bash deberta.sh
-python cache_strong.py
-python train_ensemble.py
-python audit.py runs/v4
+python experiments/cache_strong.py
+python experiments/train_ensemble.py
+python experiments/audit.py runs/v4
 RUN=runs/v4 INTEGRATION=1 python -m unittest -v
 bash package-v4.sh
 docker compose -f compose.yaml -f compose.v4.yaml up --build -d --wait
-python check_v4.py
+python experiments/check_v4.py
 ```
 
 For rollback, with the v2 bundle present, run `docker compose -f compose.yaml -f compose.v2.yaml up --build -d --wait`. The default Compose file alone starts v1.
 
 ## 7. Inspect an individual prediction
 
-In POST /verify, try SciFact claim 185.
+In POST /verify, try SciFact claim 1339.
 
 ```json
-{"claim":"Breast cancer development is determined exclusively by genetic factors."}
+{"claim":"Ultrasound guidance significantly raises the number of traumatic procedures when attempting needle insertion."}
 ```
 
-The local release returned CONTRADICT with 61.3% confidence and requested review. V2 returned NEI. Inspect the word “exclusively” and read the full retrieved context. The top sentence describes a study design, so it would be risky to justify a definitive conclusion from that sentence alone.
+The local release returned CONTRADICT at 87.73%. The tenth sentence of paper 15482274 reports a reduction in risk where the claim asserts an increase. See the [matched DeBERTa comparison and review policy](evaluation.md).
 
 After one warm-up, 30 sequential loopback requests matched the offline labels 30/30 with a median of 555 ms and p95 of 926 ms. This measures Docker and HTTP overhead too. The older v2 measurements came from offline inference, so they cannot establish a deployment speed comparison. The next experiment should examine retrieval misses among the 22 contradictions classified as NEI before changing class weights again.

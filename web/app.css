@@ -185,3 +185,4 @@ td.correct {background:var(--soft); color:var(--pine); font-weight:bold}
 @media(prefers-reduced-motion:reduce) {
   * {transition:none!important; animation:none!important}
 }
+.coverage {width:100%; display:block; border:1px solid var(--line); border-radius:10px}

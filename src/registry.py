@@ -4,6 +4,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from layout import expected_files, locate
 from tracking import MODEL, digest, find_run, mlflow, read, release_path
 from mlflow.models import ModelSignature
 from mlflow.types import ColSpec, Schema
@@ -21,10 +22,10 @@ def bundle(name, target):
     report = read(directory/"release.json")
     if report.get("architecture") not in ("fusion", "ensemble"):
         raise ValueError("Only v2 fusion and v4 ensemble pipelines have registry adapters")
-    paths = {directory/"release.json", Path("api.py"), Path("batch_inference.py")}
-    for filename, expected in report["files"].items():
+    paths = {directory/"release.json", Path("api.py"), Path("layout.py"), Path("batch_inference.py")}
+    for filename, expected in expected_files(report["files"]).items():
         source = Path(filename)
-        if source.is_absolute() or ".." in source.parts or digest(source) != expected:
+        if source.is_absolute() or ".." in source.parts or digest(locate(source)) != expected:
             raise ValueError(f"Unverified release input {source}")
         paths.add(source)
         if source.name == "tokenizer.json":
@@ -34,7 +35,7 @@ def bundle(name, target):
     for source in paths:
         dest = target/source
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, dest)
+        shutil.copyfile(locate(source), dest)
     (target/"release-path.txt").write_text(str(directory))
 
 
@@ -50,7 +51,7 @@ def register(client, experiment_id, name):
         folder = Path(scratch)/"bundle"
         bundle(name, folder)
         info = mlflow.pyfunc.log_model(
-            name="verifier", python_model="model_from_code.py",
+            name="verifier", python_model=str(locate("model_from_code.py")),
             artifacts={"bundle":str(folder)}, signature=SIGNATURE,
             pip_requirements=Path("requirements.txt").read_text().splitlines()+
                              [f"mlflow=={mlflow.__version__}"],

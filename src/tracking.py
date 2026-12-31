@@ -12,7 +12,7 @@ os.environ["MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR"] = "false"
 import mlflow
 from mlflow import MlflowClient
 
-ROOT = Path(__file__).resolve().parent
+from layout import ROOT
 STORE = ROOT/".tracking"
 EXPERIMENT = "Veritas-SciFact"
 MODEL = "VeritasClaimVerifier"
@@ -147,8 +147,8 @@ def train(name):
         mlflow.log_params({"folds":4, "weights":train_ensemble.WEIGHTS,
                            "min_cv_recall":.60, "min_cv_precision":.55,
                            "fit_claims":723, "calibration_claims":80})
-        for file in ("train_ensemble.py", "phase13b.py", "ensemble.py", "strong.py",
-                     "requirements-tracking.txt", "requirements.txt", "tracking.py"):
+        for file in ("experiments/train_ensemble.py", "experiments/phase13b.py", "src/ensemble.py", "src/strong.py",
+                     "requirements-tracking.txt", "requirements.txt", "src/tracking.py"):
             mlflow.log_artifact(file, "training")
         train_ensemble.main(directory)
         log_result(name)
