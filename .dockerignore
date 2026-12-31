@@ -10,5 +10,10 @@
 !src/reasoning.py
 !src/ensemble.py
 !src/strong.py
+!src/v5.py
+!src/v5b.py
+!src/hard_block.py
+!src/shortlist.py
+!src/paper_view.py
 !web/
 !web/**

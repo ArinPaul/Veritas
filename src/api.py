@@ -31,6 +31,12 @@ async def lifespan(app):
     elif release.get("architecture") == "ensemble":
         from ensemble import EnsembleEngine, manifest as ensemble_manifest
         engine_cls, manifest = EnsembleEngine, ensemble_manifest
+    elif release.get("architecture") == "wide":
+        from v5 import WiderEngine, manifest as wide_manifest
+        engine_cls, manifest = WiderEngine, wide_manifest
+    elif release.get("architecture") == "hard_negative":
+        from v5b import HardEngine, manifest as hard_manifest
+        engine_cls, manifest = HardEngine, hard_manifest
     t = release["temperature"]
     if (not math.isfinite(t) or t <= 0 or release["labels"] != LABELS
             or release["files"] != manifest(path)):

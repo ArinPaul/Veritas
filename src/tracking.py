@@ -103,12 +103,20 @@ def log_result(name):
     if (directory/"heads.json").is_file():
         heads = read(directory/"heads.json")
         params.update({k:v for k,v in heads.items() if k in
-                       ("count", "context", "polarity", "weight", "mix")})
+                       ("count", "context", "polarity", "weight", "mix",
+                        "mode", "pair_weight", "use_paper", "penalty", "strength", "rival_weight", "contrast")})
     mlflow.log_params(params)
     mlflow.log_metrics(metrics(report["scaled"]))
     mlflow.log_metrics({f"raw_{k}":report["raw"][k] for k in ("ece10", "nll", "brier")})
     mlflow.log_artifact(str(path), "evaluation")
-    for suffix in ("audit", "comparison", "loopback"):
+    if report.get("architecture") in ("wide", "hard_negative"):
+        ranking = report["paired"]["rank"]
+        mlflow.log_metrics({f"sentence_{key}":ranking[key] for key in ("hit3","hit6","mrr")})
+        candidate = "v5b" if report["architecture"] == "hard_negative" else "v5"
+        mlflow.log_metric("unseen_accuracy", report["paired"]["unseen"][candidate]["accuracy"])
+        if "mining" in report:
+            mlflow.log_metrics({f"mined_{key}":v for key,v in report["mining"].items()})
+    for suffix in ("audit", "comparison", "loopback", "validation", "ablation"):
         file = Path(f"reports/{name}-{suffix}.json")
         if file.exists():
             mlflow.log_artifact(str(file), "evaluation")

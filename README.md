@@ -55,7 +55,13 @@ Run `python3 experiments/results.py` to inspect aggregate scores with no additio
 | [v1 · Fine-tuned MiniLM](reports/v1.json) | 53.33% | 0.500 | 42.19% | 50.00% | 0.071 |
 | [v2 · Three-sentence fusion](reports/v2.json) | 65.67% | 0.617 | 37.50% | 57.14% | 0.062 |
 | [v3 · Domain adaptation](reports/v3.json) | 64.00% | 0.601 | 35.94% | 53.49% | 0.066 |
-| [v4 · DeBERTa ensemble](reports/v4.json) | **67.33%** | **0.661** | **57.81%** | **61.67%** | 0.069 |
+| [v4 · DeBERTa ensemble (default)](reports/v4.json) | 67.33% | 0.661 | 57.81% | 61.67% | 0.069 |
+| [v5 · Six-sentence candidate](reports/v5.json) | 67.67% | 0.662 | 54.69% | 62.50% | 0.057 |
+| [v5B · Hard negatives](reports/v5b.json) | 68.00% | 0.665 | 56.25% | 61.02% | 0.041 |
+
+**V5B hard negatives.** Fine-tuning the last MiniLM feed-forward sublayer and reranking six sentences yielded 108/188 top evidence hits and 204/300 correct verdicts. Random negatives tied hard negatives on top evidence hits. V4 remains the default because it catches more contradictions and sends fewer claims to review. [See the controlled comparison and reproduction steps](docs/evaluation.md#v5b-hard-negative-experiment).
+
+**V5 experiment.** The new reranker increased sentence hit@3 from 71.28% to 74.47% and hit@1 from 55.32% to 56.38%. It delivered one additional correct verdict in 300 claims and caught two fewer contradictions. Both the accuracy and hit@1 confidence intervals include zero change. V4 remains the default. [Reproduce v5 and inspect the comparison](docs/evaluation.md#v5-experiment-design).
 
 **Matched baseline.** Frozen DeBERTa on the same top sentence scored 57.67% accuracy and 0.570 macro F1. Full v4 gained 9.67 percentage points in accuracy. Contradiction precision increased from 48.68% to 61.67% at equal recall. V4 also uses context and other candidates. [See all three baselines](docs/evaluation.md#2-what-does-the-classifier-add).
 

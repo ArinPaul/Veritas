@@ -20,8 +20,8 @@ SIGNATURE = ModelSignature(
 def bundle(name, target):
     directory = release_path(name)
     report = read(directory/"release.json")
-    if report.get("architecture") not in ("fusion", "ensemble"):
-        raise ValueError("Only v2 fusion and v4 ensemble pipelines have registry adapters")
+    if report.get("architecture") not in ("fusion", "ensemble", "wide", "hard_negative"):
+        raise ValueError("Unsupported registry architecture")
     paths = {directory/"release.json", Path("api.py"), Path("layout.py"), Path("batch_inference.py")}
     for filename, expected in report["files"].items():
         source = Path(filename)

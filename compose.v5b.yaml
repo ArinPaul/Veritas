@@ -1,0 +1,11 @@
+services:
+  veritas:
+    image: veritas:v5b
+    environment:
+      RUN: runs/v5b
+    ports: !override
+      - "127.0.0.1:8081:8000"
+    volumes:
+      - ./bundle-v5b/data:/app/data:ro
+      - ./bundle-v5b/models:/app/models:ro
+      - ./bundle-v5b/runs:/app/runs:ro

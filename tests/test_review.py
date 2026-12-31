@@ -36,7 +36,7 @@ class EvaluationTests(unittest.TestCase):
 
     def test_release_source_files_match_checkout(self):
         import hashlib
-        for name in ("v1", "v2", "v3", "v4", "v4-replay"):
+        for name in ("v1", "v2", "v3", "v4", "v4-replay", "v5", "v5b"):
             files = json.loads(Path(f"reports/{name}.json").read_text())["files"]
             self.assertIn("engine.py", files)
             for filename, expected in files.items():

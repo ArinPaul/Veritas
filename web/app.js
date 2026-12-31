@@ -134,17 +134,21 @@ const samples = [
 // Editorial annotations are tied to a specific saved passage, never inferred from confidence.
 const evidenceNotes = new Map([
   ["23403754/6", ["Mitochondria are uninvolved in apoptosis.", "Evidence selection failure",
-    "The top sentence describes mitoptosis. It does not establish whether mitochondria participate in apoptosis. The model cleared the 80% cutoff, but this verdict still needs human review."]],
+    "The top sentence describes mitoptosis. It does not establish whether mitochondria participate in apoptosis."]],
   ["2095573/11", ["LDL cholesterol has no involvement in the development of cardiovascular disease.", "Indirect evidence",
     "The sentence proposes possible treatment targets. It does not directly test the role of LDL cholesterol in disease development."]],
   ["18340282/2", ["Breast cancer development is determined exclusively by genetic factors.", "Study design only",
     "The passage describes a test of gene–environment interactions. It gives no results that resolve the claim about genetics alone."]]
 ]);
 function evidenceNote(value, result) {
-  if (result?.version !== "v4") return;
+  if (!["v4", "v5", "v5b"].includes(result?.version)) return;
   const item = result.candidate;
   const entry = evidenceNotes.get(item.doc_id + "/" + item.sentence_id);
-  if (entry?.[0] === value) return entry;
+  if (!entry || entry[0] !== value) return;
+  if (!result.review_required && entry[1] === "Evidence selection failure") {
+    return [entry[0], entry[1], entry[2] + " The model cleared the 80% cutoff, but this verdict still needs human review."];
+  }
+  return entry;
 }
 let group = 0;
 function examples() {
@@ -284,6 +288,11 @@ function showResult(check) {
   if (candidate.context) {
     cards.append(text("details","", text("summary","","Model context · Paper "+candidate.context.doc_id),
       note(candidate.context.text)));
+  }
+  if (candidate.paper_context) {
+    const paper = candidate.paper_context;
+    cards.append(text("details","", text("summary","","Additional context · Paper "+paper.doc_id),
+      note(paper.text)));
   }
   output.replaceChildren(heading("Verification result",button("subtle",()=>edit(""),demo ? "More examples" : "New claim",icon("arrow"))),
     text("div","panel split",summary,chart),
