@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-<path fill="#304eea" d="M0 4h11l12 23-5 10z"/>
-<path fill="#5678ff" d="M28 4h12L22 37h-4l-4-8z"/>
-<path fill="#233bc9" d="m14 29 6-11 5 13-3 6h-4z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <g fill="none" stroke="#d6eb9c" stroke-width="2">
+    <ellipse id="petal" cx="22" cy="22" rx="8" ry="20"/>
+    <use href="#petal" transform="rotate(45 22 22)"/>
+    <use href="#petal" transform="rotate(90 22 22)"/>
+    <use href="#petal" transform="rotate(135 22 22)"/>
+  </g>
+  <circle cx="22" cy="22" r="4" fill="#d6eb9c"/>
 </svg>

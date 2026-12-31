@@ -43,7 +43,8 @@ Select **New claim** and try the **Neuroscience** example. V4 returned 83.9% sup
 | [web/index.html](web/index.html) | Navigation, claim form and accessible dialog |
 | [web/app.js](web/app.js) | Requests, examples, history, results, evidence and metrics |
 | [web/app.css](web/app.css) | Responsive layouts, focus indicators, themes and reduced motion |
-| [web/visuals.js](web/visuals.js) | Inline icons and decorative canvas |
+| [web/visuals.js](web/visuals.js) | Inline navigation and subject icons |
+| [web/plate.png](web/plate.png) | Original microscope illustration generated with ImageGen |
 | [api.py](api.py) | Serves static files, predictions, metadata and abstracts |
 | [test_frontend.py](test_frontend.py) | Asset and endpoint contract tests |
 

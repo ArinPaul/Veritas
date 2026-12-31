@@ -20,7 +20,7 @@ class FrontendTests(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn("default-src 'self'", page.headers["content-security-policy"])
         self.assertIn('id="claim"', page.text)
-        for filename in ("app.js", "visuals.js", "app.css", "mark.svg"):
+        for filename in ("app.js", "visuals.js", "app.css", "mark.svg", "plate.png"):
             self.assertEqual(self.client.get("/assets/"+filename).status_code, 200)
         self.assertEqual(self.client.get("/assets/api.py").status_code, 404)
         self.assertEqual(self.client.get("/docs").status_code, 200)

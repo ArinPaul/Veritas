@@ -1,4 +1,4 @@
-import {icon, terrain} from "./visuals.js";
+import {icon} from "./visuals.js";
 
 const $ = id => document.getElementById(id);
 const names = {SUPPORT:"Supported", CONTRADICT:"Contradicted", NEI:"Insufficient evidence"};
@@ -42,7 +42,6 @@ function applyTheme(dark) {
   $("theme").replaceChildren(icon(dark ? "sun" : "moon"));
   $("theme").title = "Switch to " + (dark ? "light" : "dark") + " mode";
   $("theme").setAttribute("aria-label", $("theme").title);
-  terrain();
 }
 try { applyTheme(localStorage.getItem("veritas.theme") === "dark"); } catch { applyTheme(false); }
 $("theme").onclick = () => {
@@ -50,7 +49,7 @@ $("theme").onclick = () => {
   applyTheme(dark);
   try { localStorage.setItem("veritas.theme", dark ? "dark" : "light"); } catch {}
 };
-new ResizeObserver(terrain).observe($("terrain"));
+
 
 async function request(url, options = {}) {
   const controller = new AbortController();
@@ -74,7 +73,7 @@ async function loadModel() {
     $("health").textContent = "Model online";
     $("health").className = "online";
     $("version").textContent = model.version;
-    $("corpus").textContent = model.corpus_size.toLocaleString("en-US") + " research abstracts";
+    $("corpus").textContent = model.corpus_size.toLocaleString("en-US") + " abstracts";
     insights(model);
   } catch {
     $("health").textContent = "Unavailable";
@@ -107,21 +106,21 @@ $("help").onclick = () => showDialog("How Veritas works",
   note("Read the highlighted passage in its full abstract. Even high-confidence predictions can be wrong. Use Veritas for research only, never for clinical decisions."));
 
 const samples = [
-  ["Neuroscience","brain","blue","Hypoglycemia increases the risk of dementia."],
-  ["Genetics","dna","purple","Breast cancer development is determined exclusively by genetic factors."],
-  ["Cardiology","heart","green","Arterioles have a larger lumen diameter than venules."],
-  ["Cell biology","flask","blue","Mitochondria are uninvolved in apoptosis."],
-  ["Sleep science","brain","purple","Insomnia can be effectively treated with cognitive behavioral therapy."],
-  ["Genetics","dna","green","The amount of publicly available DNA data doubles every 10 years."],
-  ["Cardiology","heart","blue","LDL cholesterol has no involvement in the development of cardiovascular disease."],
-  ["Immunology","flask","purple","In adult tissue, most T cells are memory T cells."],
-  ["Genetics","dna","green","AIRE is expressed in some skin tumors."]
+  ["Neuroscience","brain","Hypoglycemia increases the risk of dementia."],
+  ["Genetics","dna","Breast cancer development is determined exclusively by genetic factors."],
+  ["Cardiology","heart","Arterioles have a larger lumen diameter than venules."],
+  ["Cell biology","flask","Mitochondria are uninvolved in apoptosis."],
+  ["Sleep science","brain","Insomnia can be effectively treated with cognitive behavioral therapy."],
+  ["Genetics","dna","The amount of publicly available DNA data doubles every 10 years."],
+  ["Cardiology","heart","LDL cholesterol has no involvement in the development of cardiovascular disease."],
+  ["Immunology","flask","In adult tissue, most T cells are memory T cells."],
+  ["Genetics","dna","AIRE is expressed in some skin tumors."]
 ];
 let group = 0;
 function examples() {
-  $("samples").replaceChildren(...samples.slice(group, group+3).map(([label, symbol, color, value]) => {
-    const el = button("sample "+color, () => edit(value),
-      row(text("span","symbol",icon(symbol)),label,icon("external")), text("span","",value));
+  $("samples").replaceChildren(...samples.slice(group, group+3).map(([label, symbol, value]) => {
+    const el = button("sample "+symbol, () => edit(value),
+      row(icon(symbol),label), text("span","",value), icon("external"));
     el.title = "Use this claim";
     return el;
   }));
@@ -332,3 +331,13 @@ route();
 examples();
 updateInput();
 loadModel();
+
+// Keep one set of resource links, below the workspace on narrow screens.
+const narrow = matchMedia("(max-width: 800px)");
+const resources = document.querySelector(".resources");
+function placeResources() {
+  if (narrow.matches) document.body.append(resources);
+  else document.querySelector(".tools").before(resources);
+}
+narrow.addEventListener("change", placeResources);
+placeResources();

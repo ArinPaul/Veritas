@@ -4,6 +4,8 @@ Veritas checks scientific claims against **5,183 research abstracts** from [SciF
 
 **[Frontend walkthrough](PHASE15.md) · [Results](#results) · [Run locally](#run-locally) · [Model experiments](PHASE13B.md) · [MLflow registry](PHASE14.md)**
 
+The browser workspace lets you edit example claims, inspect highlighted evidence in each abstract, revisit checks in the current tab and explore the model’s confusion matrix. FastAPI serves the interface and model together.
+
 ## What changed when the model learned to detect contradictions?
 
 Consider the benchmark claim *“Breast cancer development is determined exclusively by genetic factors.”* The word **exclusively** matters. Veritas v2 returned insufficient evidence. V4 predicted a contradiction and requested review.
