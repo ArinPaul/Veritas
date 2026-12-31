@@ -30,6 +30,7 @@ def bundle(name, target):
         if source.name == "tokenizer.json":
             paths.update(f for f in source.parent.iterdir() if f.name in
                          {"special_tokens_map.json","merges.txt","vocab.txt","vocab.json"})
+    paths.update(Path("web").glob("*.*"))
     for source in paths:
         dest = target/source
         dest.parent.mkdir(parents=True, exist_ok=True)

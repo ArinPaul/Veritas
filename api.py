@@ -9,7 +9,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from engine import Engine, LABELS, fingerprint, probabilities, tokens
@@ -36,10 +37,45 @@ async def lifespan(app):
     app.state.engine = engine_cls(path)
     app.state.temperature = t
     app.state.version = path.name
+    app.state.release = release
     yield
 
 
 app = FastAPI(title="Veritas", lifespan=lifespan)
+
+
+WEB = Path(__file__).resolve().parent / "web"
+# Older MLflow packages contain only the inference API.
+if WEB.is_dir():
+    app.mount("/assets", StaticFiles(directory=WEB), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    def workspace():
+        return FileResponse(WEB/"index.html", headers={
+            "Cache-Control": "no-cache",
+            "Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+            "Referrer-Policy": "no-referrer",
+        })
+
+
+@app.get("/model")
+def model_info():
+    release = app.state.release
+    return {"version": app.state.version, "corpus_size": len(app.state.engine.docs),
+            "architecture": release.get("architecture", "single_sentence"),
+            "temperature": release["temperature"], "labels": release["labels"],
+            "metrics": release["scaled"], "review_threshold": REVIEW_THRESHOLD}
+
+
+@app.get("/papers/{doc_id}")
+def paper(doc_id: int):
+    doc = app.state.engine.docs.get(str(doc_id))
+    if not doc:
+        raise HTTPException(404, "Unknown SciFact paper")
+    return {"doc_id": str(doc_id), "title": doc["title"], "abstract": doc["abstract"]}
+
+
+REVIEW_THRESHOLD = 0.8
 
 
 class Claim(BaseModel):
@@ -68,7 +104,7 @@ def verify(body: Claim):
         logits, evidence, _ = app.state.engine.predict(body.claim)
         p = probabilities(logits, app.state.temperature)
         label = LABELS[int(p.argmax())]
-        review = bool(p.max() < .8)
+        review = bool(p.max() < REVIEW_THRESHOLD)
         log.info("version=%s label=%s review=%s ms=%.1f", app.state.version,
                  label, review, 1000*(time.perf_counter()-start))
         return {"version": app.state.version, "prediction": label,

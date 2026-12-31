@@ -2,7 +2,7 @@
 
 Veritas checks scientific claims against **5,183 research abstracts** from [SciFact](https://aclanthology.org/2020.emnlp-main.609/). It returns a verdict, calibrated class probabilities, candidate evidence with paper and sentence IDs, and a flag for human review.
 
-**[Results](#results) · [Run locally](#run-locally) · [Model experiments](PHASE13B.md) · [MLflow registry](PHASE14.md)**
+**[Frontend walkthrough](PHASE15.md) · [Results](#results) · [Run locally](#run-locally) · [Model experiments](PHASE13B.md) · [MLflow registry](PHASE14.md)**
 
 ## What changed when the model learned to detect contradictions?
 
@@ -84,6 +84,8 @@ Or, after building the models, run the service in Docker.
 bash package-v4.sh
 docker compose -f compose.yaml -f compose.v4.yaml up --build -d --wait
 ```
+
+Open the [interactive verifier](http://127.0.0.1:8077/) to check a claim, inspect the highlighted evidence in its abstract and compare previous results. The Model insights tab shows evaluation metrics for the loaded release.
 
 Open [Swagger UI](http://127.0.0.1:8077/docs) locally or send a claim.
 

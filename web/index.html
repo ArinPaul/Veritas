@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Veritas · Scientific claim verifier</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#verify"><img src="/assets/mark.svg" width="34" height="34" alt="">Veritas</a>
+    <nav aria-label="Workspace">
+      <a href="#verify" aria-current="page"><i data-icon="scan"></i>Verifier</a>
+      <a href="#history"><i data-icon="history"></i>History</a>
+      <a href="#insights"><i data-icon="chart"></i>Model insights</a>
+    </nav>
+    <div class="tools">
+      <span id="health" role="status">Connecting</span>
+      <span class="divider"></span>
+      <button class="icon" id="theme" aria-label="Switch to dark mode" title="Switch to dark mode"><i data-icon="moon"></i></button>
+      <a class="icon" href="https://github.com/ArinPaul/Veritas" target="_blank" rel="noopener noreferrer" aria-label="Veritas on GitHub" title="GitHub"><i data-icon="github"></i></a>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="verify">
+    <div class="hero">
+      <canvas id="terrain" aria-hidden="true"></canvas>
+      <h1>Verify a claim<span>.</span></h1>
+      <p>Check a scientific statement against <span id="corpus">the SciFact corpus</span>.</p>
+    </div>
+    <form id="composer" class="panel">
+      <label class="sr" for="claim">Scientific claim</label>
+      <textarea id="claim" required maxlength="500" placeholder="Enter a scientific claim to verify…" rows="3" aria-describedby="error count"></textarea>
+      <div class="actions">
+        <span class="corpus"><i data-icon="books"></i>SciFact corpus</span>
+        <button class="subtle" type="button" id="clear" hidden>Clear</button>
+        <span id="count">0 / 500</span>
+        <button class="primary" id="submit" type="submit" title="Verify claim (Ctrl or Command + Enter)">Verify claim<i data-icon="arrow"></i></button>
+      </div>
+    </form>
+    <p id="error" role="alert" hidden></p>
+    <div id="output" hidden></div>
+    <div id="examples">
+      <div class="section-title"><h2>Example claims</h2><button class="subtle" id="shuffle"><i data-icon="shuffle"></i>Shuffle</button></div>
+      <div id="samples" class="grid"></div>
+    </div>
+  </section>
+  <section id="history" hidden>
+    <div class="page-title"><h1>History<span>.</span></h1><p>Up to 30 checks in this tab. Closing the tab clears your history.</p></div>
+    <div id="records"></div>
+  </section>
+  <section id="insights" hidden>
+    <div class="page-title"><h1>Model insights<span>.</span></h1><p>Evaluation on the SciFact development set.</p></div>
+    <div id="performance"></div>
+  </section>
+  <div id="announcement" role="status" class="sr"></div>
+</main>
+<footer>
+  <span>Veritas <span id="version"></span><b>·</b>Research use only</span>
+  <button class="subtle" id="help"><i data-icon="info"></i>How it works</button>
+  <a href="/docs" target="_blank" rel="noopener">API docs<i data-icon="external"></i></a>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-top"><h2 id="dialog-title"></h2><button id="close" class="icon" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="dialog-body"></div>
+</dialog>
+</body>
+</html>
