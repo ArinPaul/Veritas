@@ -89,6 +89,7 @@ async function loadModel() {
     $("version").textContent = model.version;
     $("corpus").textContent = model.corpus_size.toLocaleString("en-US") + " abstracts";
     insights(model);
+    if (demo) examples();
   } catch {
     $("health").textContent = "Unavailable";
     $("health").className = "offline";
@@ -130,11 +131,30 @@ const samples = [
   ["Immunology","flask","In adult tissue, most T cells are memory T cells."],
   ["Genetics","dna","Breast cancer development is determined exclusively by genetic factors."]
 ];
+// Editorial annotations are tied to a specific saved passage, never inferred from confidence.
+const evidenceNotes = new Map([
+  ["23403754/6", ["Mitochondria are uninvolved in apoptosis.", "Evidence selection failure",
+    "The top sentence describes mitoptosis. It does not establish whether mitochondria participate in apoptosis. The model cleared the 80% cutoff, but this verdict still needs human review."]],
+  ["2095573/11", ["LDL cholesterol has no involvement in the development of cardiovascular disease.", "Indirect evidence",
+    "The sentence proposes possible treatment targets. It does not directly test the role of LDL cholesterol in disease development."]],
+  ["18340282/2", ["Breast cancer development is determined exclusively by genetic factors.", "Study design only",
+    "The passage describes a test of gene–environment interactions. It gives no results that resolve the claim about genetics alone."]]
+]);
+function evidenceNote(value, result) {
+  if (result?.version !== "v4") return;
+  const item = result.candidate;
+  const entry = evidenceNotes.get(item.doc_id + "/" + item.sentence_id);
+  if (entry?.[0] === value) return entry;
+}
 let group = 0;
 function examples() {
   $("samples").replaceChildren(...samples.slice(group, group+3).map(([label, symbol, value]) => {
     const el = button("sample "+symbol, () => edit(value),
       row(icon(symbol),label), text("span","",value), icon("external"));
+    if (demo && snapshot) {
+      const annotation = evidenceNote(value, snapshot.results[value]);
+      if (annotation) el.children[1].append(text("small", "caution", annotation[1]));
+    }
     el.title = "Use this claim";
     return el;
   }));
@@ -245,9 +265,13 @@ function showResult(check) {
   active = check;
   const {prediction,probabilities,review_required,candidate,version} = check.result;
   const title = names[prediction];
+  const annotation = evidenceNote(check.claim, check.result);
   const summary = text("div",prediction.toLowerCase(),text("h3","verdict",title),
-    note(descriptions[prediction]),
-    note(review_required ? "Human review recommended · "+version : "Check the source before drawing conclusions · "+version));
+    ...(annotation
+      ? [text("strong","caution", "Editorial review · " + annotation[1]), note(annotation[2])]
+      : [note(descriptions[prediction])]),
+    note(review_required ? "Model flagged for review · "+version :
+      annotation ? "Model did not flag for review · "+version : "Check the source before drawing conclusions · "+version));
   const chart = text("div","");
   for (const [label,value] of Object.entries(probabilities).sort((a,b)=>b[1]-a[1])) {
     const bar = document.createElement("meter");

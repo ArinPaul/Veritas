@@ -4,7 +4,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from layout import expected_files, locate
+from layout import locate
 from tracking import MODEL, digest, find_run, mlflow, read, release_path
 from mlflow.models import ModelSignature
 from mlflow.types import ColSpec, Schema
@@ -23,7 +23,7 @@ def bundle(name, target):
     if report.get("architecture") not in ("fusion", "ensemble"):
         raise ValueError("Only v2 fusion and v4 ensemble pipelines have registry adapters")
     paths = {directory/"release.json", Path("api.py"), Path("layout.py"), Path("batch_inference.py")}
-    for filename, expected in expected_files(report["files"]).items():
+    for filename, expected in report["files"].items():
         source = Path(filename)
         if source.is_absolute() or ".." in source.parts or digest(locate(source)) != expected:
             raise ValueError(f"Unverified release input {source}")
@@ -73,16 +73,21 @@ def verify(client, ref):
     version = resolve(client, ref)
     name = version.tags["release"]
     path = release_path(name)
-    if digest(path/"release.json") != version.tags["release_sha256"]:
+    # Verify the immutable manifest packaged with this version, even if the
+    # current checkout has since been rebuilt from a newer source layout.
+    uri = f"models:/{MODEL}/{version.version}"
+    package = Path(mlflow.artifacts.download_artifacts(artifact_uri=uri))
+    manifest = package/"artifacts"/"bundle"/path/"release.json"
+    if digest(manifest) != version.tags["release_sha256"]:
         raise ValueError("Mismatched evaluation manifest")
-    report = read(path/"release.json")
+    report = read(manifest)
     claims_file = Path("data/claims_dev.jsonl")
     if digest(claims_file) != report["dev"]:
         raise ValueError("Unexpected dev set")
     claims = {r["id"]:r["claim"] for r in map(json.loads, claims_file.read_text().splitlines())}
     predictions = list(map(json.loads, (path/"dev.jsonl").read_text().splitlines()))
     examples = [next(p for p in predictions if p["target"] == i) for i in range(3)]
-    model = mlflow.pyfunc.load_model(f"models:/{MODEL}/{version.version}")
+    model = mlflow.pyfunc.load_model(str(package))
     result = model.predict(pd.DataFrame({"claim":[claims[p["id"]] for p in examples]}))
     for expected, actual in zip(examples, result.to_dict("records"), strict=True):
         candidate = json.loads(actual["candidate"])

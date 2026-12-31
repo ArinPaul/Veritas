@@ -5,7 +5,6 @@ from pathlib import Path
 import numpy as np
 
 from coverage_plot import render
-from layout import expected_files
 from review import baseline, curve, hit
 
 
@@ -35,6 +34,13 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(counts["hit"] + counts["rerank"] + counts["absent"], counts["annotated"])
         self.assertEqual(render(report["curve"]), Path("web/coverage.svg").read_text())
 
-    def test_migration_preserves_unknown_digests(self):
-        files = {"engine.py": "unknown", "data/corpus.jsonl": "unchanged"}
-        self.assertEqual(expected_files(files), files)
+    def test_release_source_files_match_checkout(self):
+        import hashlib
+        for name in ("v1", "v2", "v3", "v4", "v4-replay"):
+            files = json.loads(Path(f"reports/{name}.json").read_text())["files"]
+            self.assertIn("engine.py", files)
+            for filename, expected in files.items():
+                if filename.endswith(".py"):
+                    with self.subTest(release=name, source=filename):
+                        actual = hashlib.sha256((Path("src") / filename).read_bytes()).hexdigest()
+                        self.assertEqual(actual, expected)

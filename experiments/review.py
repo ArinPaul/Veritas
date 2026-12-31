@@ -5,7 +5,6 @@ from pathlib import Path
 
 import numpy as np
 
-from layout import expected_files
 from ensemble import evidence_vector
 from engine import BM25, digest, documents, probabilities, rows, split, tokens
 from experiment import arrays
@@ -132,7 +131,7 @@ def compare(y, pred, other):
 def run():
     report = json.loads(Path("runs/v4/release.json").read_text())
     sources = json.loads(Path("runs/strong-sources.json").read_text())
-    for path, expected in expected_files(sources).items():
+    for path, expected in sources.items():
         if digest(path) != expected:
             raise ValueError(f"Stale score cache source {path}")
     docs = documents()

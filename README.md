@@ -2,9 +2,9 @@
 
 Veritas checks scientific claims against **5,183 research abstracts** from [SciFact](https://aclanthology.org/2020.emnlp-main.609/). It returns a verdict, calibrated class probabilities, candidate evidence with paper and sentence IDs, and a flag for human review.
 
-**[Frontend walkthrough](docs/PHASE15.md) · [Results](#results) · [Run locally](#run-locally) · [Model experiments](docs/PHASE13B.md) · [MLflow registry](docs/PHASE14.md)**
+**[Try the live demo](https://arinpaul.github.io/Veritas/) · [Results](#results) · [Evaluation](docs/evaluation.md) · [Run locally](#run-locally)**
 
-The browser workspace lets you edit example claims, inspect highlighted evidence in each abstract, revisit checks in the current tab and explore the model’s confusion matrix. FastAPI serves the interface and model together.
+The public demo lets you explore nine precomputed v4 predictions, inspect highlighted source passages and compare model confidence with evidence quality. Select **View result** for the radiology example. Choose **Shuffle** once and select **Cell biology** to see how a high-confidence prediction can cite the wrong evidence. Run the FastAPI service locally to check your own claims.
 
 ## A contradiction you can inspect
 
@@ -12,7 +12,7 @@ The browser workspace lets you edit example claims, inspect highlighted evidence
 
 **Retrieved evidence** · “Ultrasound imaging also significantly reduced the risk of traumatic procedures (risk ratio 0.27 (0.11 to 0.67), P=0.005)…”
 
-V4 predicts **CONTRADICT at 87.73%**. The claim says *raises* and the annotated sentence says *reduced*. The [study](https://pubmed.ncbi.nlm.nih.gov/23532866/) covers lumbar punctures and epidural catheterisations. That scope matters when interpreting the broader claim. In the verifier, choose **Radiology → Verify claim → Read abstract**. SciFact claim 1339 maps to paper 15482274, sentence 10 (API index 9).
+V4 predicts **CONTRADICT at 87.73%**. The claim says *raises* and the annotated sentence says *reduced*. The [study](https://pubmed.ncbi.nlm.nih.gov/23532866/) covers lumbar punctures and epidural catheterisations. That scope matters when interpreting the broader claim. In the verifier, choose **Radiology → View result → Read abstract**. SciFact claim 1339 maps to paper 15482274, sentence 10 (API index 9).
 
 ## Repository map
 
@@ -21,7 +21,7 @@ V4 predicts **CONTRADICT at 87.73%**. The claim says *raises* and the annotated 
 | [src/](src/) | [FastAPI](src/api.py), [retrieval](src/evidence.py), [ensemble inference](src/ensemble.py) and [registry](src/registry.py) |
 | [experiments/](experiments/) | [Training and selection](experiments/train_ensemble.py), [baseline and error analysis](experiments/review.py) |
 | [tests/](tests/) | Offline unit tests and opt-in model parity checks |
-| [docs/](docs/) | [Evaluation guide](docs/evaluation.md), experiment history and local operation |
+| [docs/](docs/) | [Evaluation guide](docs/evaluation.md), with baselines, evidence analysis and threshold selection |
 | [reports/](reports/) | Aggregate results, grouped validation and release manifests |
 | [web/](web/) | Interactive verifier, evidence reader and model insights |
 
@@ -113,7 +113,7 @@ curl -fsS http://127.0.0.1:8077/verify \
 
 ### Compare experiments
 
-After reproduction, import the local releases and start the dashboard. The optional v3 experiment is documented separately.
+After reproduction, import the local releases and start the dashboard. V3 is an optional historical experiment.
 
 ```bash
 python src/mlops.py sync v1 v2 v4
@@ -121,16 +121,11 @@ python src/mlops.py compare
 bash mlflow-ui.sh
 ```
 
-Open [MLflow](http://127.0.0.1:5055/) and select **Veritas-SciFact**. The [registry guide](docs/PHASE14.md) covers registration, prediction checks, promotion and rollback.
+Open [MLflow](http://127.0.0.1:5055/) and select **Veritas-SciFact**. Use the [registry CLI](src/mlops.py) to register and verify a model before changing its serving alias.
 
-## Engineering notes
+### Static demo
 
-| Question | Read | Implementation |
-|---|---|---|
-| How do retrieval and calibration work? | [Baseline](docs/BASELINE.md) | [Engine](src/engine.py) |
-| How are hard negatives mined? | [Evidence selection](docs/PHASE13.md) | [Fusion](src/fusion.py) |
-| Which experiments improved contradiction recall? | [Ablations](docs/PHASE13B.md) | [Training](experiments/train_ensemble.py) |
-| How does a model reach serving? | [MLOps](docs/PHASE14.md) | [Registry](src/registry.py) · [API](src/api.py) |
+[GitHub Actions](.github/workflows/pages.yml) publishes only the generated static files from main. The [builder](deploy/build.py) uses [saved examples](deploy/examples.json) so the public page runs without a model server. To preview locally, run `python deploy/build.py /tmp/veritas-preview` and `python -m http.server 8090 --bind 127.0.0.1 --directory /tmp/veritas-preview`.
 
 ## Scope and limitations
 

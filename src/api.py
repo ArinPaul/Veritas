@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from layout import ROOT, expected_files
+from layout import ROOT
 from engine import Engine, LABELS, fingerprint, probabilities, tokens
 
 slot = threading.Lock()
@@ -33,7 +33,7 @@ async def lifespan(app):
         engine_cls, manifest = EnsembleEngine, ensemble_manifest
     t = release["temperature"]
     if (not math.isfinite(t) or t <= 0 or release["labels"] != LABELS
-            or expected_files(release["files"]) != manifest(path)):
+            or release["files"] != manifest(path)):
         raise RuntimeError("Invalid release or mismatched artifacts")
     app.state.engine = engine_cls(path)
     app.state.temperature = t

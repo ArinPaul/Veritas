@@ -31,3 +31,13 @@ class PagesTests(unittest.TestCase):
                 for item in [top, *top["alternatives"]]:
                     paper = data["papers"][str(item["doc_id"])]
                     self.assertEqual(paper["abstract"][item["sentence_id"]], item["text"])
+
+    def test_editorial_notes_match_saved_passages(self):
+        import re
+        script = Path("web/app.js").read_text()
+        results = json.loads(Path("deploy/examples.json").read_text())["results"]
+        notes = re.findall(r'\["(\d+/\d+)", \["([^"]+)", "([^"]+)"', script)
+        self.assertIn("Evidence selection failure", [title for _, _, title in notes])
+        for key, claim, _ in notes:
+            item = results[claim]["candidate"]
+            self.assertEqual(key, f"{item['doc_id']}/{item['sentence_id']}")
