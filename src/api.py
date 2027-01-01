@@ -37,6 +37,12 @@ async def lifespan(app):
     elif release.get("architecture") == "hard_negative":
         from v5b import HardEngine, manifest as hard_manifest
         engine_cls, manifest = HardEngine, hard_manifest
+    elif release.get("architecture") == "passage":
+        from v6 import PassageEngine, manifest as passage_manifest
+        engine_cls, manifest = PassageEngine, passage_manifest
+    elif release.get("architecture") == "scientific_nli":
+        from v6b import ScienceEngine, manifest as science_manifest
+        engine_cls, manifest = ScienceEngine, science_manifest
     t = release["temperature"]
     if (not math.isfinite(t) or t <= 0 or release["labels"] != LABELS
             or release["files"] != manifest(path)):

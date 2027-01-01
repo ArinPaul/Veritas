@@ -12,6 +12,10 @@
 !src/strong.py
 !src/v5.py
 !src/v5b.py
+!src/v6.py
+!src/v6b.py
+!src/science_nli.py
+!src/passages.py
 !src/hard_block.py
 !src/shortlist.py
 !src/paper_view.py

@@ -20,7 +20,7 @@ SIGNATURE = ModelSignature(
 def bundle(name, target):
     directory = release_path(name)
     report = read(directory/"release.json")
-    if report.get("architecture") not in ("fusion", "ensemble", "wide", "hard_negative"):
+    if report.get("architecture") not in ("fusion", "ensemble", "wide", "hard_negative", "passage", "scientific_nli"):
         raise ValueError("Unsupported registry architecture")
     paths = {directory/"release.json", Path("api.py"), Path("layout.py"), Path("batch_inference.py")}
     for filename, expected in report["files"].items():

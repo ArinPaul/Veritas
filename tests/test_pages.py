@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from deploy.build import build
+from deploy.build import LIVE_URL, build
 
 
 class PagesTests(unittest.TestCase):
@@ -17,6 +17,9 @@ class PagesTests(unittest.TestCase):
             self.assertNotIn('"/assets/', page)
             self.assertIn("precomputed", page)
             self.assertIn("readonly", page)
+            self.assertIn(f'href="{LIVE_URL}"', page)
+            self.assertIn("Live verifier", page)
+            self.assertIn(LIVE_URL, Path("README.md").read_text())
             data = json.loads((root / "assets/examples.json").read_text())
             self.assertEqual(len(data["results"]), 9)
             self.assertEqual(data["model"]["version"], "v4")

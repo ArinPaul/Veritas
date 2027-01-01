@@ -5,6 +5,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
+LIVE_URL = "https://veritas.blackground-4756f7f1.westus3.azurecontainerapps.io/"
 
 
 def build(out):
@@ -15,8 +16,8 @@ def build(out):
         shutil.copyfile(WEB / name, assets / name)
     shutil.copyfile(ROOT / "deploy/examples.json", assets / "examples.json")
     page = (WEB / "index.html").read_text().replace('"/assets/', '"./assets/')
-    page = page.replace('href="/docs"', 'href="https://github.com/ArinPaul/Veritas#run-locally"')
-    page = page.replace("API docs", "Run locally").replace('<body>', '<body data-demo="examples">')
+    page = page.replace('href="/docs"', f'href="{LIVE_URL}"')
+    page = page.replace("API docs", "Live verifier").replace('<body>', '<body data-demo="examples">')
     page = page.replace("Scientific evidence", "Interactive demo").replace(
         "Check a statement against published research.",
         "Explore nine SciFact claims with precomputed v4 predictions.")

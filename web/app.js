@@ -112,7 +112,7 @@ dialog.addEventListener("click", event => {
 });
 $("help").onclick = () => showDialog("How Veritas works",
   text("h3", "", demo ? "1. Choose an example" : "1. Enter one scientific claim"),
-  note(demo ? "This demo shows saved v4 predictions. Select a claim, then View result. Use Shuffle for more examples or Run locally to check your own claims." : "Use a specific statement in English. Choose an example to edit it, then select Verify claim or press Ctrl or ⌘ + Enter."),
+  note(demo ? "This demo shows saved v4 predictions. Select a claim, then View result. Use Shuffle for more examples or open Live verifier to check your own claims." : "Use a specific statement in English. Choose an example to edit it, then select Verify claim or press Ctrl or ⌘ + Enter."),
   text("h3", "", "2. Search the literature"),
   note("Veritas combines keyword search with semantic similarity across a fixed SciFact collection. It ranks candidate sentences for relevance."),
   text("h3", "", "3. Interpret the prediction"),
@@ -141,7 +141,7 @@ const evidenceNotes = new Map([
     "The passage describes a test of gene–environment interactions. It gives no results that resolve the claim about genetics alone."]]
 ]);
 function evidenceNote(value, result) {
-  if (!["v4", "v5", "v5b"].includes(result?.version)) return;
+  if (!["v4", "v5", "v5b", "v6", "v6b"].includes(result?.version)) return;
   const item = result.candidate;
   const entry = evidenceNotes.get(item.doc_id + "/" + item.sentence_id);
   if (!entry || entry[0] !== value) return;
@@ -285,6 +285,12 @@ function showResult(check) {
   }
   const evidence = [candidate, ...(candidate.alternatives || [])];
   const cards = text("div","panel",...evidence.map(evidenceCard));
+  for (const passage of candidate.passages || []) {
+    const ids = passage.sentence_ids.map(index => index + 1).join(", ");
+    cards.append(text("details","",text("summary","",
+      "Joint evidence · Paper " + passage.doc_id + " · Sentences " + ids),
+      note(passage.text)));
+  }
   if (candidate.context) {
     cards.append(text("details","", text("summary","","Model context · Paper "+candidate.context.doc_id),
       note(candidate.context.text)));

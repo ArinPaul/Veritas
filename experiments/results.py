@@ -18,7 +18,7 @@ def summarize(report):
 
 if __name__ == "__main__":
     print("SciFact dev   Accuracy  Macro F1  C-Recall  C-Precision  ECE")
-    for version in ("v1", "v2", "v3", "v4", "v5", "v5b"):
+    for version in ("v1", "v2", "v3", "v4", "v5", "v5b", "v6", "v6b"):
         path = Path(__file__).resolve().parents[1] / "reports" / f"{version}.json"
         acc, f1, recall, precision, ece = summarize(json.loads(path.read_text()))
         print(f"{version:<13} {acc:8.2%}  {f1:8.3f}  {recall:8.2%}  {precision:11.2%}  {ece:.3f}")

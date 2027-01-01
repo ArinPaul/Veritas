@@ -1,0 +1,166 @@
+{
+  "v6": {
+    "cutoff": {
+      "accepted": 93,
+      "correct": 81,
+      "contradictions": 32,
+      "true_contradictions": 23
+    },
+    "by_count": [
+      {
+        "accepted": 30,
+        "correct": 28,
+        "contradictions": 10,
+        "true_contradictions": 8
+      },
+      {
+        "accepted": 60,
+        "correct": 56,
+        "contradictions": 20,
+        "true_contradictions": 17
+      },
+      {
+        "accepted": 88,
+        "correct": 78,
+        "contradictions": 31,
+        "true_contradictions": 23
+      },
+      {
+        "accepted": 90,
+        "correct": 80,
+        "contradictions": 31,
+        "true_contradictions": 23
+      },
+      {
+        "accepted": 93,
+        "correct": 81,
+        "contradictions": 32,
+        "true_contradictions": 23
+      },
+      {
+        "accepted": 120,
+        "correct": 103,
+        "contradictions": 36,
+        "true_contradictions": 27
+      },
+      {
+        "accepted": 150,
+        "correct": 124,
+        "contradictions": 43,
+        "true_contradictions": 31
+      },
+      {
+        "accepted": 180,
+        "correct": 146,
+        "contradictions": 47,
+        "true_contradictions": 31
+      },
+      {
+        "accepted": 210,
+        "correct": 164,
+        "contradictions": 52,
+        "true_contradictions": 33
+      },
+      {
+        "accepted": 240,
+        "correct": 176,
+        "contradictions": 54,
+        "true_contradictions": 34
+      },
+      {
+        "accepted": 270,
+        "correct": 187,
+        "contradictions": 59,
+        "true_contradictions": 36
+      },
+      {
+        "accepted": 300,
+        "correct": 207,
+        "contradictions": 63,
+        "true_contradictions": 38
+      }
+    ]
+  },
+  "v6b": {
+    "cutoff": {
+      "accepted": 88,
+      "correct": 82,
+      "contradictions": 24,
+      "true_contradictions": 20
+    },
+    "by_count": [
+      {
+        "accepted": 30,
+        "correct": 29,
+        "contradictions": 5,
+        "true_contradictions": 4
+      },
+      {
+        "accepted": 60,
+        "correct": 57,
+        "contradictions": 16,
+        "true_contradictions": 14
+      },
+      {
+        "accepted": 88,
+        "correct": 82,
+        "contradictions": 24,
+        "true_contradictions": 20
+      },
+      {
+        "accepted": 90,
+        "correct": 84,
+        "contradictions": 24,
+        "true_contradictions": 20
+      },
+      {
+        "accepted": 93,
+        "correct": 86,
+        "contradictions": 24,
+        "true_contradictions": 20
+      },
+      {
+        "accepted": 120,
+        "correct": 107,
+        "contradictions": 29,
+        "true_contradictions": 23
+      },
+      {
+        "accepted": 150,
+        "correct": 124,
+        "contradictions": 36,
+        "true_contradictions": 26
+      },
+      {
+        "accepted": 180,
+        "correct": 144,
+        "contradictions": 37,
+        "true_contradictions": 27
+      },
+      {
+        "accepted": 210,
+        "correct": 163,
+        "contradictions": 41,
+        "true_contradictions": 29
+      },
+      {
+        "accepted": 240,
+        "correct": 178,
+        "contradictions": 46,
+        "true_contradictions": 31
+      },
+      {
+        "accepted": 270,
+        "correct": 192,
+        "contradictions": 49,
+        "true_contradictions": 31
+      },
+      {
+        "accepted": 300,
+        "correct": 205,
+        "contradictions": 57,
+        "true_contradictions": 35
+      }
+    ]
+  }
+}

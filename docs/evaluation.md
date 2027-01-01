@@ -1,6 +1,8 @@
-# What v4 gets right and where it fails
+# Veritas evaluation guide
 
-[Back to README](../README.md) · [Aggregate results](../reports/v4-review.json) · [Evaluation code](../experiments/review.py)
+[Project overview](../README.md) · [V4 diagnostics](../reports/v4-review.json) · [V5](#v5-experiment-design) · [V5B](#v5b-hard-negative-experiment) · [V6](#v6-multi-sentence-reasoning) · [V6B](#v6b-domain-specific-nli)
+
+Sections 1–4 examine the deployed v4 model. The experiments that follow compare wider candidate lists, hard negatives, multi-sentence inference and domain adaptation on the same SciFact development set.
 
 ## 1. Review workload
 
@@ -63,7 +65,7 @@ A perfect reranker restricted to these three candidates could reach at most 71.2
 
 Each grouped fold trains the experimental heads only on the other folds. Final dev evaluation fits on the 723 training-pool claims. The enriched ranker adds lexical overlap, position, structured section headings and numeric cues to the v4 features. It gained four dev hits and lost three. That is too small a change to justify replacing v4.
 
-The wider shortlist scores every sentence in the first four papers with a supervised linear model and adds the highest ranked distinct alternatives to the original three. It recovered 21 of the 54 missing claims. This increases the candidate budget. The result measures availability, not an improvement in final accuracy or rank one. The next controlled test should compare six candidates from the original scoring rule against six from the expanded shortlist, rerank both, refit the claim head, recalibrate and benchmark latency. The served release remains unchanged.
+The wider shortlist scores every sentence in the first four papers with a supervised linear model and adds the highest ranked distinct alternatives to the original three. It recovered 21 of the 54 missing claims. This increases the candidate budget. The result measures availability, not an improvement in final accuracy or rank one. The [v5 experiment](#v5-experiment-design) compares two six-sentence lists at the same candidate budget.
 
 ## 4. Why validation looks better
 
@@ -209,3 +211,107 @@ docker compose -p veritas-v5b -f compose.yaml -f compose.v5b.yaml up --build -d 
 Open [v5B locally](http://127.0.0.1:8081/). With v4 and v5 running on 8077 and 8079, run `python experiments/check_v5.py --v5b`. Use `python src/mlops.py sync v5b` and `python src/mlops.py register v5b`, then verify the returned registry number as described above.
 
 The [three-service benchmark](../reports/v5b-loopback.json) rotates request order after warmup. All 90 responses matched their saved verdict and top evidence IDs. On 30 claims per service, median HTTP latency was 732 ms for v4, 896 ms for v5 and 912 ms for v5B. V5B p95 was 1,633 ms. This local sample does not estimate production throughput.
+
+## V6 multi-sentence reasoning
+
+### 1. Build passages from the retrieved papers
+
+V5B already reads a local window around the initial retrieval winner. V6 keeps that window and the six-sentence ranking. It adds a [passage](../src/passages.py) from the paper of the final top sentence. Select up to three ranked sentences from that paper, filling short lists with neighbors or the final sentence. Preserve source order and record zero-based sentence IDs. Selected sentences can be nonadjacent.
+
+The [grouped search](../reports/v6-validation.json) compared that passage alone, a second paper's passage, and an overview of the highest-ranked hybrid paper. The selected overview includes its title, up to three sentences selected by lexical overlap and the final sentence. It can come from the same paper as the first passage. [DeBERTa scores each premise independently](../src/v6.py). The classifier combines those scores with v5B features, agreement and disagreement between passages, negation and direction-of-effect cues.
+
+### 2. Select and calibrate
+
+[Refit the ranker](../experiments/cache_v6.py) inside each of four citation-grouped training folds. Cache identical frozen NLI inputs once. The v5B control reproduced the previous grouped confusion matrix. Search 60 passage configurations plus 10 controls. Require contradiction recall at least as high as grouped v5B and precision of at least 65%. Maximize accuracy plus macro F1 plus contradiction F1. [The winner](../experiments/train_v6.py) uses both passages, interaction features, 1.8× contradiction weight and penalty 200. Grouped accuracy was 75.66% and contradiction recall was 74.84%. These folds informed model selection. Refit on 723 claims and calibrate temperature on 80 reserved claims.
+
+### 3. Read the development results
+
+| Metric | V5B | V6 |
+|---|---:|---:|
+| Correct verdicts | 204/300 | 207/300 |
+| Contradictions detected | 36/64 | 38/64 |
+| Contradiction precision | 61.02% | 60.32% |
+| Unseen citations | 63/104 | 67/104 |
+| Annotated first sentence | 108/188 | 108/188 |
+| Correct verdict and annotated first sentence | 91/188 | 90/188 |
+| All annotated rationales require multiple sentences | 4/10 | 4/10 |
+| Correct among accepted at 0.80 | 73/79 | 81/93 |
+
+The [paired report](../reports/v6.json) shows 14 verdicts corrected and 11 lost. Four contradictions were recovered and two lost. The citation-group bootstrap 95% intervals for the changes were −2.32 to +4.30 percentage points for accuracy and −4.55 to +10.94 for contradiction recall. Repeated work on this dev set limits generalization claims.
+
+The matched control refits a classifier with v6's weight and penalty on v5B features alone. It got 200/300 right and detected 40/64 contradictions at 54.05% precision. Adding passage features improved accuracy and precision against that control but caught two fewer contradictions. Class weighting also changed between releases, so the recall increase over v5B cannot be attributed to passages alone.
+
+At least one new passage contained a complete annotated rationale for 140/188 claims. Only 3/10 claims requiring multiple sentences had a complete rationale in one passage, and only one of those three received the right verdict. Coverage is measured on selected IDs before truncation. Nine of the 600 dev passage–claim pairs exceeded the 256-token input limit. Claim 793 illustrates the difference between passage coverage and first-sentence quality. Its overview includes the annotated apoptosis sentence, while the top individual sentence still describes mitoptosis. V6 flags it for review at 77.33%.
+
+Keep v4 as champion. V6 accepted more claims at 0.80 but made 12 errors among them, up from six for v5B. The [local benchmark](../reports/v6-loopback.json) matched all 30 predictions and top evidence IDs per version and all v6 passage IDs. Median HTTP latency rose from 1.14 to 1.66 seconds. A next experiment should target missing rationale sentences and evaluate on fresh claims.
+
+### 4. Reproduce and inspect
+
+After reproducing v5B, run from the repository root with an unused v6 output directory.
+
+```bash
+source .venv/bin/activate
+bash reproduce-v6.sh
+python experiments/results.py
+bash package-v5.sh v6
+docker compose -p veritas-v6 -f compose.yaml -f compose.v6.yaml up --build -d --wait
+python experiments/check_v5.py --v6
+python src/mlops.py sync v6
+python src/mlops.py register v6
+```
+
+The benchmark also needs v5B on port 8081. Open [v6 locally](http://127.0.0.1:8082/) and expand each joint evidence panel to inspect the source sentences. The interface numbers sentences from one. Verify the returned MLflow registry number with `python src/mlops.py verify NUMBER`.
+
+## V6B domain-specific NLI
+
+### 1. Build scientific premise–claim pairs
+
+The [state cache](../experiments/cache_v6b.py) uses DeBERTa's final attention output for the first token. The remaining feed-forward sublayer operates independently at each token and the pooler reads the first token. Verify the extracted block against original logits on every batch before training. Keep each annotated rationale together in source order, including rationales where no single sentence is sufficient. For claims labeled NEI, take the top candidate and, when different, the candidate with the strongest frozen contradiction margin. Give that second example half weight. These neutral labels are weak supervision because an annotation may be incomplete.
+
+The full training split yields 544 support, 313 contradiction and 450 neutral examples from 723 claims. Only the training split supplies labeled examples. The [adaptation script](../experiments/adapt_v6b.py) rebuilds pairs within each citation-grouped training fold. Fine-tune DeBERTa's last feed-forward sublayer, pooler and classifier for two epochs using AdamW, learning rate 0.00002, batch size 32 and label smoothing 0.05. All preceding layers remain frozen.
+
+### 2. Rerank the evidence and classify the claim
+
+Keep v6's two passages. Combine the original six sentence candidates with distinct sentences from the overview, then select six. The [sentence selector](../src/v6b.py) uses frozen and adapted NLI scores, the original position, paper rank, overlap and language cues. The new first sentence can differ from the anchor of the original v6 passage. The classifier combines v6 features with pooled NLI scores from the reranked list. The [grouped search](../reports/v6b-validation.json) compares five ranking weights and 30 classifier settings. Select by hit@1 then reciprocal rank. Require at least 70% contradiction precision and 68% recall for classifier selection. Maximize accuracy plus macro F1 plus contradiction F1 plus 0.25 times contradiction precision.
+
+The selected configuration uses no additional ranking penalty, pooled scores, 1.2× contradiction weight and regularization penalty 100. Grouped accuracy rose from 75.66% to 76.63%, precision from 67.61% to 73.03% and recall fell from 74.84% to 69.81%. These scores informed selection. Refit on the training claims, fit temperature on 80 reserved claims and compare on the same 300 dev claims used in previous iterations.
+
+### 3. Separate evidence quality from label accuracy
+
+| Development metric | V6 | V6B |
+|---|---:|---:|
+| Annotated sentence first | 108/188 | 112/188 |
+| Annotated sentence among first three | 142/188 | 142/188 |
+| Annotated sentence among first six | 156/188 | 155/188 |
+| Correct verdict and first sentence | 90/188 | 93/188 |
+| Correct verdict | 207/300 | 205/300 |
+| Contradiction precision | 38/63 | 35/57 |
+| Contradiction recall | 38/64 | 35/64 |
+| Correct verdict on unseen citations | 67/104 | 67/104 |
+
+The [paired comparison](../reports/v6b.json) shows seven first-sentence fixes and three losses. On claim 742 the annotated sentence moved from third to first. On claim 793 it moved from fourth to second, leaving the top mitoptosis sentence incorrect. V6B removed three false contradiction calls while losing three true ones. Five verdicts were corrected and seven regressed. The 95% citation-group bootstrap intervals for changes in percentage points were −2.99 to +1.64 for accuracy, −1.08 to +5.70 for hit@1 and −2.86 to +5.57 for contradiction precision. None establishes a reliable improvement on new data.
+
+In the [matched ablation](../reports/v6b-ablation.json), replace the adapted scores with frozen scores and refit both heads under the same settings. Frozen achieved 110 first hits, 206 correct verdicts and 62.50% contradiction precision. Adaptation added two first hits but lost one correct verdict. The precision gain over v6 cannot be credited to fine-tuning alone.
+
+### 4. Check the review trade-off
+
+At the 0.80 cutoff, v6B accepted 88 claims and got 82 right, including 20 of 24 contradiction calls. V6 accepted 93 and got 81 right, including 23 of 32 contradiction calls. At the [same acceptance budget](../reports/v6b-review.json) of 88 claims per model, v6 got 78 right and v6B got 82 right. Each model selects its own most confident claims. V4 remains champion. V6B is a candidate for evidence selection and review prioritization. Evaluate those uses on fresh data before deployment.
+
+### 5. Reproduce the candidate
+
+After reproducing v6, run from the root with an unused v6B output directory.
+
+```bash
+source .venv/bin/activate
+bash reproduce-v6b.sh
+python experiments/results.py
+bash package-v5.sh v6b
+docker compose -p veritas-v6b -f compose.yaml -f compose.v6b.yaml up --build -d --wait
+python experiments/check_v5.py --v6b
+python src/mlops.py sync v6b
+python src/mlops.py register v6b
+```
+
+The local comparison needs v6 on port 8082 and [v6B on port 8083](http://127.0.0.1:8083/). Run `python src/mlops.py verify NUMBER` with the returned version. Verification leaves the champion alias unchanged.
+
+The [local HTTP benchmark](../reports/v6b-loopback.json) matched the saved verdict, top evidence IDs and passage IDs on 30 claims per service. Median latency increased from 1.48 seconds to 1.91 seconds. The current v6B implementation encodes the expanded candidate list a second time. The benchmark uses sequential requests and does not measure concurrent throughput.

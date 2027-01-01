@@ -11,10 +11,14 @@ def read(path):
     return [json.loads(s) for s in Path(path).read_text().splitlines()]
 
 
-def benchmark(include_v5b=False):
+def benchmark(include_v5b=False, include_v6=False, include_v6b=False):
     dev = read("data/claims_dev.jsonl")
     urls = {"v4":"http://127.0.0.1:8077", "v5":"http://127.0.0.1:8079"}
-    if include_v5b:
+    if include_v6b:
+        urls = {"v6":"http://127.0.0.1:8082","v6b":"http://127.0.0.1:8083"}
+    elif include_v6:
+        urls = {"v5b":"http://127.0.0.1:8081","v6":"http://127.0.0.1:8082"}
+    elif include_v5b:
         urls["v5b"] = "http://127.0.0.1:8081"
     times = {version:[] for version in urls}
     reports = {v:json.loads(Path(f"runs/{v}/release.json").read_text()) for v in urls}
@@ -35,6 +39,10 @@ def benchmark(include_v5b=False):
                 times[v].append(1000*(perf_counter()-start))
                 pred = estimates[v][i]
                 top = result["candidate"]
+                if v in ("v6","v6b"):
+                    ids = [{k:view[k] for k in ("doc_id","sentence_ids")} for view in top["passages"]]
+                    if ids!=pred["passages"]:
+                        raise ValueError(f"Passage provenance mismatch at {i}")
                 label = reports[v]["labels"][np.argmax(pred["logits"])]
                 if (result["version"],result["prediction"],top["doc_id"],top["sentence_id"],dev[i]["id"]) != (
                         v,label,pred["doc"],pred["sentence"],pred["id"]):
@@ -42,7 +50,8 @@ def benchmark(include_v5b=False):
             print(n+1,flush=True)
     summary = {v:dict(n=len(ms),matched=len(ms),median_ms=np.median(ms),
                       p95_ms=np.percentile(ms,95)) for v,ms in times.items()}
-    Path("reports/v5b-loopback.json" if include_v5b else "reports/v5-loopback.json").write_text(json.dumps(summary,indent=2)+"\n")
+    target = list(urls)[-1]
+    Path(f"reports/{target}-loopback.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(summary)
 
 
@@ -50,4 +59,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--v5b",action="store_true")
-    benchmark(parser.parse_args().v5b)
+    parser.add_argument("--v6",action="store_true")
+    parser.add_argument("--v6b",action="store_true")
+    args = parser.parse_args()
+    benchmark(args.v5b,args.v6,args.v6b)
