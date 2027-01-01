@@ -1,0 +1,77 @@
+{
+  "source_sha256": "cf457d2dcddd7a736408082d0037527884f7ca3bda06729e1da5ec9e3b135819",
+  "labels": [
+    "CONTRADICT",
+    "SUPPORT",
+    "NEI"
+  ],
+  "n": 86,
+  "excluded": {
+    "conflicting": 70,
+    "small_pool": 74
+  },
+  "threshold": 0.8,
+  "task": "HealthVer test, annotated candidate pools",
+  "v4": {
+    "heads_sha256": "afd88958626e060bebcb097bf9daf45321243eb647a36ffb940aa0793c6f0a20",
+    "correct": 48,
+    "accuracy": 0.5581395348837209,
+    "confusion": [
+      [
+        6,
+        1,
+        15
+      ],
+      [
+        3,
+        14,
+        19
+      ],
+      [
+        0,
+        0,
+        28
+      ]
+    ],
+    "accepted": 28,
+    "accepted_correct": 17,
+    "coverage": 0.32558139534883723,
+    "selective_accuracy": 0.6071428571428571
+  },
+  "v6": {
+    "heads_sha256": "4487efd2bdf6cc50a87ef5cd50aa907fbfadc4c937f1db19b3ffc8e37eb0f6bc",
+    "correct": 48,
+    "accuracy": 0.5581395348837209,
+    "confusion": [
+      [
+        7,
+        1,
+        14
+      ],
+      [
+        5,
+        14,
+        17
+      ],
+      [
+        1,
+        0,
+        27
+      ]
+    ],
+    "accepted": 22,
+    "accepted_correct": 12,
+    "coverage": 0.2558139534883721,
+    "selective_accuracy": 0.5454545454545454
+  },
+  "v6_minus_v4": {
+    "gained": 2,
+    "lost": 2,
+    "difference": 0.0,
+    "groups": 32,
+    "ci95": [
+      -0.044444444444444446,
+      0.05195143398268394
+    ]
+  }
+}

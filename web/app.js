@@ -373,9 +373,9 @@ function insights(info) {
   if (info.version === "v4" && m.n === 300 && m.coverage_at_80 === 91/300 && m.accuracy_at_80 === 84/91) {
     const plot = text("img", "coverage");
     plot.src = new URL("./coverage.svg", import.meta.url);
-    plot.alt = "At 0.70, 149 claims pass with 83.9% accuracy. At 0.80, 91 pass with 92.3% accuracy.";
+    plot.alt = "SciFact dev at 0.80 has 30.3% coverage (91/300) and 92.3% selective accuracy (84/91). At 0.70, coverage rises to 49.7% and accuracy falls to 83.9%.";
     $("performance").append(heading("Coverage vs. accuracy"), plot,
-      note("Each label marks a confidence threshold. At 0.80, 209 of 300 claims need review. Lowering it to 0.70 saves 58 reviews and leaves 17 more errors unflagged. These are development results."));
+      note("We retained 0.80 after reviewing SciFact dev results. At 30.3% coverage (91/300), 92.3% of unflagged verdicts were correct (84/91). The remaining 209 claims need review. Lowering it to 0.70 saves 58 reviews and leaves 17 more errors unflagged. These are development results."));
   }
 }
 

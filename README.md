@@ -13,7 +13,7 @@ The Azure app runs **v4** and accepts custom claims. The first request after a p
 | Compare experiments | [Results](#results) · [Evidence and review](#evidence-and-review) · [Full evaluation guide](docs/evaluation.md) |
 | Reproduce and serve the models | [Run locally](#run-locally) · [MLflow](#experiment-tracking-and-model-registry) · [Azure deployment](#azure-deployment) |
 
-**Key finding.** V6 achieved the highest overall development accuracy at **69.00%**. V6B placed an annotated sentence first most often at **59.57%**. The deployed v4 model reached **67.33%** overall and **92.31%** on the 91 of 300 claims that cleared its review threshold. The distinction matters because a correct label can still cite weak evidence.
+**Key finding.** On the reused SciFact development split, v6 got 207/300 claims right and deployed v4 got 202/300. The five-claim lead is inconclusive. Both scored **48/86 (55.81%)** on a separate [HealthVer transfer check](docs/evaluation.md#external-transfer-check) with supplied evidence pools. V6B ranked an annotated sentence first most often on SciFact dev (59.57%).
 
 ## A contradiction you can inspect
 
@@ -116,6 +116,12 @@ Run `python3 experiments/results.py` to inspect aggregate scores with no additio
 | [v6 · Multi-sentence reasoning](reports/v6.json) | 69.00% | 0.676 | 59.38% | 60.32% | 0.056 |
 | [v6B · SciFact NLI](reports/v6b.json) | 68.33% | 0.666 | 54.69% | 61.40% | 0.048 |
 
+### How much confidence should we put in the difference?
+
+V6 corrected 15 v4 mistakes and introduced 10. The [paired comparison](reports/paired-dev.json) gives a **+1.67 percentage point** difference with a 95% citation-group bootstrap interval of **−1.64 to +4.97 points**. All eight releases used the same dev split. Model selection and repeated comparisons limit what that interval can tell us.
+
+We also froze both releases and evaluated them once on a filtered subset of [HealthVer](https://github.com/sarrouti/HealthVer). V6 gained two correct predictions and lost two. These claims come with candidate passages, so a separate full-corpus test on new papers is still needed. [Protocol and exclusions](docs/evaluation.md#external-transfer-check) · [Aggregate results](reports/healthver.json)
+
 ### What changed across releases?
 
 | Experiment | Change and measured outcome |
@@ -133,15 +139,15 @@ V4 is the verified MLflow champion. V6 caught one additional contradiction but m
 
 | Release | First sentence matches | Correct label and first sentence | Unflagged at 0.80 | Correct among unflagged |
 |---|---:|---:|---:|---:|
-| V4 | 104/188 | 87/188 | 91/300 | 84/91 (92.31%) |
-| V6 | 108/188 | 90/188 | 93/300 | 81/93 (87.10%) |
-| V6B | 112/188 | 93/188 | 88/300 | 82/88 (93.18%) |
+| V4 | 104/188 | 87/188 | 91/300 (30.33%) | 84/91 (92.31%) |
+| V6 | 108/188 | 90/188 | 93/300 (31.00%) | 81/93 (87.10%) |
+| V6B | 112/188 | 93/188 | 88/300 (29.33%) | 82/88 (93.18%) |
 
 A sentence hit requires the annotated paper ID and sentence index. A single hit may cover only part of a rationale. For a failure case, open **Cell biology** in the [saved demo](https://arinpaul.github.io/Veritas/). V4 clears the review threshold, yet its top sentence discusses mitoptosis and does not establish the claim about apoptosis.
 
 **Matched baseline.** Frozen DeBERTa on the v4 top sentence scored 57.67% accuracy and 0.570 macro F1. Full v4 gained 9.67 percentage points in accuracy. Contradiction precision increased from 48.68% to 61.67% at equal recall. V4 also uses context and other candidates. [See all three baselines](docs/evaluation.md#2-what-does-the-classifier-add).
 
-**Validation gap.** The selected v4 configuration scored 75.10% across four citation-grouped folds and 67.33% on dev. Matching dev label frequencies leaves validation at 75.15%. The biggest subgroup drop occurs when the annotated sentence makes the shortlist but loses reranking. [Gap analysis](docs/evaluation.md#4-why-validation-looks-better).
+**Validation gap.** The selected v4 configuration scored 75.10% across four citation-grouped folds and 67.33% on dev. A separate [out-of-fold stack](reports/v4-oof.json) scored 75.52% in grouped validation and 67.00% on dev. Cross-fitting the sentence ranker did not close the gap. The biggest subgroup drop occurs when the annotated sentence makes the shortlist but loses reranking. [Gap analysis](docs/evaluation.md#4-why-validation-looks-better).
 
 **V4 caught 37 of 64 contradictions, up from 24 in v2.** It also lost five correct support predictions and three correct NEI predictions. The paired bootstrap interval for the accuracy change spans −3.0 to +6.3 percentage points. Overall accuracy on the 104 claims with unseen citations stayed at 61.54%.
 
@@ -151,7 +157,7 @@ Hybrid document recall@10 reached **94.10%** on 188 evidence-bearing claims. The
 
 ![Coverage versus accuracy at different thresholds on 300 SciFact dev claims](web/coverage.svg)
 
-At the **0.80** cutoff, 84 of 91 unflagged predictions were correct (92.31%). The model flagged the other 209 claims for review. Lowering the cutoff to 0.70 would save 58 reviews but leave 17 more errors unflagged. We retain 0.80 for the demo because it prioritizes accuracy among unflagged claims. [Review trade-offs and reproduction](docs/evaluation.md) · [Full threshold sweep](reports/v4-review.json)
+We retained **0.80** after inspecting dev trade-offs. On SciFact dev, v4 achieved **92.31% selective accuracy (84/91) at 30.33% coverage (91/300)**. On the HealthVer subset this fell to **60.71% (17/28) at 32.56% coverage (28/86)**. On SciFact dev it flagged 209 claims for review. Lowering the cutoff to 0.70 would save 58 reviews but leave 17 more errors unflagged. [Review trade-offs and reproduction](docs/evaluation.md) · [Full threshold sweep](reports/v4-review.json)
 
 [Error analysis](reports/v4-audit.json) · [Grouped cross-validation](reports/v4-search.json) · [Local HTTP benchmark](reports/v4-loopback.json)
 

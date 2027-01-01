@@ -20,7 +20,7 @@ For each claim, take the largest temperature-scaled class probability. A score *
 | 0.85 | 62 | 20.7% | 93.5% | 238 | 4 |
 | 0.90 | 36 | 12.0% | 94.4% | 264 | 2 |
 
-**Decision.** Keep the existing 0.80 default for a conservative research demo. On the 80 examples used to fit temperature, 21 of 23 unflagged decisions were correct at 0.80, compared with 30 of 36 at 0.75. The calibration sample is small and was used for fitting. On dev, moving from 0.75 to 0.80 sends 19 additional claims to review and catches six more mistakes. Moving from 0.80 to 0.85 adds 29 reviews for three more mistakes.
+**Decision.** We kept the 0.80 default after seeing the dev curve. These selective results are descriptive and may be optimistic. On the 80 examples used to fit temperature, 21 of 23 unflagged decisions were correct at 0.80, compared with 30 of 36 at 0.75. The calibration sample is small and was used for fitting. On dev, moving from 0.75 to 0.80 sends 19 additional claims to review and catches six more mistakes. Moving from 0.80 to 0.85 adds 29 reviews for three more mistakes.
 
 If a team can review only about half its traffic, 0.70 is a plausible alternative. It saves 58 reviews per 300 claims at the cost of 17 additional unflagged errors. The current threshold is a policy choice, not a proven optimum. Nearby thresholds fluctuate with the sample. Before production, agree on a review budget and error costs, choose a cutoff on separate validation data and check it on untouched claims. No reviewer outcomes were simulated.
 
@@ -83,6 +83,53 @@ The selected configuration scored **543/723 (75.10%)** in four citation-grouped 
 - The [citation audit](../reports/v4-audit.json) shows 64/104 correct for dev claims with unseen citations and 138/196 for those sharing citations with the split training data. That overlap makes the dev distribution different from grouped validation and does not establish causation.
 
 The two reweightings are separate diagnostics. They should not be added together. With small subgroups, model selection and prior development-set inspection, a new paper-disjoint evaluation is needed to estimate generalization.
+
+### Out-of-fold stacking check
+
+The historical v4 ranker scored its own fit rows for the downstream classifier. Outer validation claims were held out, but the classifier learned from potentially easier ranks than it would see at inference.
+
+The [updated trainer](../experiments/train_ensemble.py) uses four inner citation-group folds inside each outer training partition. Each claim receives candidate scores and ordering from a ranker trained on the other three folds. A ranker fitted on the entire outer training partition serves only the outer validation claims. The final classifier likewise uses cross-fitted inputs from the 723 training claims, while the final ranker uses all 723 for calibration and inference. Temperature fitting still uses 80 separate claims.
+
+| Training procedure | Contradiction weight | Grouped validation | SciFact dev |
+|---|---:|---:|---:|
+| Historical v4 | 1.4 | 543/723 (75.10%) | 202/300 (67.33%) |
+| Cross-fitted, same configuration | 1.4 | 540/723 (74.69%) | — |
+| Cross-fitted, selected from 24 trials | 1.2 | 546/723 (75.52%) | 201/300 (67.00%) |
+
+At fixed settings the change cost three validation predictions. After reselection the gap persisted. The outer folds still guide configuration choice. Only the v4 classifier training path was changed. Historical v5 and v6 pipelines retain their original training procedures. The new candidate remains separate from deployed v4. [Search](../reports/v4-oof-search.json) · [Candidate](../reports/v4-oof.json)
+
+### External transfer check
+
+[HealthVer](https://aclanthology.org/2021.findings-emnlp.297/) provides human judgments on claim–evidence pairs. We evaluated frozen SciFact v4 and v6 once using the [pinned test CSV](https://github.com/sarrouti/HealthVer/blob/b5feab16b849e78164ef30ea4f41972ebebc42c8/data/healthver_test.csv). No weights, temperatures or thresholds were fitted to these claims.
+
+1. Group 1,823 pairs by exact claim text (230 groups). No token-normalized claim matched SciFact train or dev. Exclude 70 claims with both supporting and refuting labels, then 74 with fewer than six distinct passages to match the wider candidate budget. This selects a narrower and potentially easier subset.
+2. Map support plus optional neutral evidence to SUPPORT, refutation plus optional neutral evidence to CONTRADICT and all-neutral pools to NEI. These derived targets apply only to each supplied pool.
+3. Sort passages by text, split sentences at punctuation before capitals, and index each passage as a separate untitled document. Both engines receive the same pool without labels or question metadata. Each searches that pool with its own unmodified prediction pipeline.
+
+| Frozen model | Correct | Contradictions found | Coverage at 0.80 | Accuracy among unflagged |
+|---|---:|---:|---:|---:|
+| V4 | 48/86 (55.81%) | 6/22 | 28/86 (32.56%) | 17/28 (60.71%) |
+| V6 | 48/86 (55.81%) | 7/22 | 22/86 (25.58%) | 12/22 (54.55%) |
+
+V4 predicted NEI for 34 of the 58 claims with directional evidence. V6 did so for 31. V6 gained two correct predictions and lost two. The accuracy difference was 0.00 points with a 95% paired bootstrap interval of −4.44 to +5.20 points across 32 topic groups. On SciFact dev, the corresponding difference was +1.67 points (−1.64 to +4.97) across 247 citation groups. Both intervals use 10,000 group resamples with seed 42, retaining claim weighting.
+
+This transfer test changes domain, document structure and retrieval scope. Its results cannot establish performance on newly published papers or full-corpus retrieval. Pretraining overlap is unknown. Treat this subset as used for future iterations. A future end-to-end test needs independently labeled, paper-disjoint claims and a fixed searchable corpus. [Transfer report](../reports/healthver.json) · [Paired dev report](../reports/paired-dev.json)
+
+### Reproduce the additional checks
+
+After reproducing v4 through v6, run these commands from the repository root with the virtual environment active. The default trainer writes a new `runs/v4-oof` and refuses to overwrite it. The v4 reproduction script explicitly uses `--legacy` to preserve the original comparison.
+
+```bash
+export PYTHONPATH=src:experiments
+python experiments/train_ensemble.py
+python experiments/paired_dev.py
+curl -fsSL https://raw.githubusercontent.com/sarrouti/HealthVer/b5feab16b849e78164ef30ea4f41972ebebc42c8/data/healthver_test.csv -o data/healthver_test.csv
+python experiments/healthver.py
+```
+
+### MiniLM inference check
+
+[Extraction](../src/evidence.py) computes MiniLM logits once when the base and tuned models are the same object. Distinct checkpoints still run separately. For 20 local CPU requests (every 15th SciFact dev claim after one warm-up), we alternated the order of one-pass and two-pass scoring. Logits, evidence and retrieval ranks matched exactly. Median prediction time went from 210 ms to 186 ms. This small local benchmark excludes HTTP overhead and does not measure Azure latency.
 
 ## Reproduce
 
@@ -151,7 +198,7 @@ The [four-fold comparison](../reports/v5-validation.json) favored the expanded l
 | Correct verdict | 202/300 | 203/300 |
 | Contradictions detected | 37/64 | 35/64 |
 | Correct verdict on unseen citations | 64/104 | 64/104 |
-| Accepted at 0.80 | 91/300 | 81/300 |
+| Coverage at 0.80 | 91/300 (30.33%) | 81/300 (27.00%) |
 | Accuracy among accepted claims | 84/91 (92.31%) | 76/81 (93.83%) |
 
 **Where the gains came from.** Extending the old ranking rule to six found an annotation on 145 of 188 claims. The expanded list found one on 156. This separates the effect of candidate selection from the larger budget. V5 still missed the annotation entirely on 32 claims and ranked it below first on 50. Sentence hits measure a match to any annotated sentence, which can be only part of a multi-sentence rationale.

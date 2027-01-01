@@ -1,4 +1,5 @@
 """Grouped selection, calibration and final evaluation for the DeBERTa comparison."""
+import argparse
 import json
 import shutil
 from pathlib import Path
@@ -13,7 +14,7 @@ from phase13 import cached, partition
 from phase13b import folds, labels, summary, weighted_head
 from release13b import paired
 
-OUT = Path("runs/v4")
+OUT = Path("runs/v4-oof")
 WEIGHTS = [1., 1.2, 1.4, 1.6, 1.8, 2.0]
 
 
@@ -41,6 +42,26 @@ def design(data, ranker, docs, context, polarity):
     return [design_one(ranker, r, row["claim"], docs, context, polarity) for r, row in data]
 
 
+def cross_fit(data):
+    """Fit only inside the current training partition, never across outer folds."""
+    plans = []
+    for fit, held in folds(data):
+        if not fit or not held:
+            raise ValueError("Need at least four independent citation groups")
+        plans.append((train_ranker(fit), held))
+    return plans
+
+
+def head_inputs(data, plans, docs, context, polarity):
+    by_id = {}
+    for ranker, held in plans:
+        for (_, row), (vector, _) in zip(held, design(held, ranker, docs, context, polarity), strict=True):
+            if row["id"] in by_id:
+                raise ValueError("Repeated training claim")
+            by_id[row["id"]] = vector
+    return [by_id[row["id"]] for _, row in data]
+
+
 def select(table):
     eligible = [k for k,r in table.items() if r["recall"] >= .60 and r["precision"] >= .55]
     if not eligible:
@@ -49,16 +70,17 @@ def select(table):
                                          table[k]["macro_f1"]))
 
 
-def search(data, docs, name=OUT.name):
+def search(data, docs, name=OUT.name, *, legacy=False):
     results = {}
     truth = []
     for train, val in folds(data):
         truth.extend(labels(val))
         ranker = train_ranker(train)
+        plans = [(ranker, train)] if legacy else cross_fit(train)
         for context in [False, True]:
             for polarity in [False, True]:
                 args = (ranker, docs, context, polarity)
-                x = [p[0] for p in design(train, *args)]
+                x = head_inputs(train, plans, docs, context, polarity)
                 z = [p[0] for p in design(val, *args)]
                 for weight in WEIGHTS:
                     raw = linear(weighted_head(x, labels(train), weight), z)
@@ -83,7 +105,10 @@ def evaluate(data, config, docs):
     return result
 
 
-def main(out=OUT):
+def main(*, legacy=False):
+    out = Path("runs/v4") if legacy else OUT
+    if out.exists():
+        raise FileExistsError(out)
     sources = json.loads(Path("runs/strong-sources.json").read_text())
     if any(digest(p) != value for p, value in sources.items()):
         raise ValueError("Regenerate DeBERTa scores")
@@ -91,9 +116,10 @@ def main(out=OUT):
     val, hold = partition(attach("held", held))
     fit = attach("fit", train) + val
     docs = documents()
-    context, polarity, weight = search(fit, docs, out.name)
+    context, polarity, weight = search(fit, docs, out.name, legacy=legacy)
     ranker = train_ranker(fit)
-    x = [v[0] for v in design(fit, ranker, docs, context, polarity)]
+    plans = [(ranker, fit)] if legacy else cross_fit(fit)
+    x = head_inputs(fit, plans, docs, context, polarity)
     config = dict(context=context, polarity=polarity, weight=weight, ranker=ranker,
                   head=weighted_head(x, labels(fit), weight))
     cal = evaluate(hold, config, docs)
@@ -107,17 +133,23 @@ def main(out=OUT):
     for tag, records in [("dev", pred), ("calibration", cal)]:
         (out/f"{tag}.jsonl").write_text("".join(json.dumps(r)+"\n" for r in records))
     (out/"heads.json").write_text(json.dumps(config, allow_nan=False))
-    stats = paired(pred)
-    stats[out.name] = stats.pop("v3")
     report = dict(architecture="ensemble", labels=LABELS, temperature=t, files=manifest(out),
                   base=NLI.name, train=digest("data/claims_train.jsonl"), dev=digest("data/claims_dev.jsonl"),
-                  raw=scores(pred, dev, 1), scaled=scores(pred, dev, t), paired=stats,
+                  raw=scores(pred, dev, 1), scaled=scores(pred, dev, t),
                   selected=[context, polarity, weight])
+    if legacy:
+        stats = paired(pred)
+        stats[out.name] = stats.pop("v3")
+        report["paired"] = stats
+    else:
+        report["stacking"] = "4 inner citation-group folds per outer training set and final fit"
     content = json.dumps(report, indent=2, allow_nan=False)+"\n"
     (out/"release.json").write_text(content)
     Path(f"reports/{out.name}.json").write_text(content)
-    print(report["scaled"], stats)
+    print(report["scaled"])
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--legacy", action="store_true", help="Reproduce the original v4 release")
+    main(legacy=parser.parse_args().legacy)

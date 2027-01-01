@@ -18,7 +18,7 @@ python experiments/experiment.py evaluate --run runs/v1
 python experiments/cache_features.py
 python experiments/phase13.py
 python experiments/cache_strong.py
-python experiments/train_ensemble.py
+python experiments/train_ensemble.py --legacy
 python experiments/audit.py runs/v4
 python experiments/review.py
 python experiments/coverage_plot.py

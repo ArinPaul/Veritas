@@ -48,7 +48,11 @@ class Extractor(Engine):
                         + 2*c["features"][7] + 2*c["features"][6], reverse=True)
         best = candidates[:3]
         texts = [self.docs[c["doc"]]["abstract"][c["sentence"]] for c in best]
-        for name, model in (("base", self.base), ("tuned", self.classifier)):
-            for c, values in zip(best, pairs(model, texts, [claim]*len(best)).tolist()):
-                c[name] = values
+        claims = [claim] * len(best)
+        base = pairs(self.base, texts, claims).tolist()
+        # Ensemble releases share one checkpoint. Earlier models have a distinct tuned head.
+        tuned = base if self.base is self.classifier else pairs(self.classifier, texts, claims).tolist()
+        for c, original, adapted in zip(best, base, tuned, strict=True):
+            c["base"] = original
+            c["tuned"] = adapted.copy()
         return dict(candidates=best, ranks=dict(bm25=sparse[:10], dense=dense[:10], hybrid=hybrid))
