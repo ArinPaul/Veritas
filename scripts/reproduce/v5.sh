@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Run after reproduce.sh. The v4 weights, predictions and frozen feature caches stay intact.
+# Run after scripts/reproduce/v4.sh. The v4 weights, predictions and frozen feature caches stay intact.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 export PYTHONPATH="$PWD/src:$PWD/experiments"
 if [[ -e runs/v5 || ! -f runs/v4/dev.jsonl ]]; then
     echo "Requires an existing v4 run and no existing runs/v5 directory." >&2

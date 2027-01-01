@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 export PYTHONPATH="$PWD/src:$PWD/experiments"
 if [[ -e runs/v6b || ! -f runs/v6/dev.jsonl ]]; then
     echo "Requires v6 and an unused runs/v6b directory." >&2

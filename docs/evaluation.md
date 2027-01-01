@@ -123,15 +123,15 @@ Run these commands from the repository root after [building v4](../README.md#bui
 ```bash
 source .venv/bin/activate
 export PYTHONPATH="$PWD/src:$PWD/experiments"
-bash reproduce-v5.sh
+bash scripts/reproduce/v5.sh
 python experiments/results.py
 ```
 
 For an isolated local comparison, keep v4 running on port 8077. The override uses Docker Compose 2.24.4 or newer.
 
 ```bash
-bash package-v5.sh
-docker compose -p veritas-v5 -f compose.yaml -f compose.v5.yaml up --build -d --wait
+bash scripts/package.sh v5
+docker compose -p veritas-v5 -f deploy/compose/compose.yaml -f deploy/compose/compose.v5.yaml up --build -d --wait
 python experiments/check_v5.py
 python src/mlops.py sync v5
 python src/mlops.py compare
@@ -202,10 +202,10 @@ After the v5 run, activate the environment and run from the repository root. The
 
 ```bash
 source .venv/bin/activate
-bash reproduce-v5b.sh
+bash scripts/reproduce/v5b.sh
 python experiments/results.py
-bash package-v5.sh v5b
-docker compose -p veritas-v5b -f compose.yaml -f compose.v5b.yaml up --build -d --wait
+bash scripts/package.sh v5b
+docker compose -p veritas-v5b -f deploy/compose/compose.yaml -f deploy/compose/compose.v5b.yaml up --build -d --wait
 ```
 
 Open [v5B locally](http://127.0.0.1:8081/). With v4 and v5 running on 8077 and 8079, run `python experiments/check_v5.py --v5b`. Use `python src/mlops.py sync v5b` and `python src/mlops.py register v5b`, then verify the returned registry number as described above.
@@ -251,10 +251,10 @@ After reproducing v5B, run from the repository root with an unused v6 output dir
 
 ```bash
 source .venv/bin/activate
-bash reproduce-v6.sh
+bash scripts/reproduce/v6.sh
 python experiments/results.py
-bash package-v5.sh v6
-docker compose -p veritas-v6 -f compose.yaml -f compose.v6.yaml up --build -d --wait
+bash scripts/package.sh v6
+docker compose -p veritas-v6 -f deploy/compose/compose.yaml -f deploy/compose/compose.v6.yaml up --build -d --wait
 python experiments/check_v5.py --v6
 python src/mlops.py sync v6
 python src/mlops.py register v6
@@ -303,10 +303,10 @@ After reproducing v6, run from the root with an unused v6B output directory.
 
 ```bash
 source .venv/bin/activate
-bash reproduce-v6b.sh
+bash scripts/reproduce/v6b.sh
 python experiments/results.py
-bash package-v5.sh v6b
-docker compose -p veritas-v6b -f compose.yaml -f compose.v6b.yaml up --build -d --wait
+bash scripts/package.sh v6b
+docker compose -p veritas-v6b -f deploy/compose/compose.yaml -f deploy/compose/compose.v6b.yaml up --build -d --wait
 python experiments/check_v5.py --v6b
 python src/mlops.py sync v6b
 python src/mlops.py register v6b

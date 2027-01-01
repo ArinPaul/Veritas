@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run in a fresh checkout with the project virtual environment active.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 for run in runs/v1 runs/v2 runs/v4; do
   if [[ -e "$run" ]]; then
     echo "Found $run. Use a fresh checkout to preserve existing models." >&2
@@ -9,9 +9,9 @@ for run in runs/v1 runs/v2 runs/v4; do
   fi
 done
 export PYTHONPATH="$PWD/src:$PWD/experiments"
-bash setup.sh
-bash models.sh
-bash deberta.sh
+bash scripts/setup/scifact.sh
+bash scripts/setup/models.sh
+bash scripts/setup/deberta.sh
 python experiments/experiment.py build
 python experiments/experiment.py train --run runs/v1
 python experiments/experiment.py evaluate --run runs/v1

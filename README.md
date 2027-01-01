@@ -86,7 +86,7 @@ flowchart TD
 
 ## Dataset and splits
 
-[SciFact](https://github.com/allenai/scifact) supplies claims, paper identifiers and sentence-level rationales. [The original paper](https://aclanthology.org/2020.emnlp-main.609/) describes the task. [Setup](setup.sh) verifies the archive SHA-256 and extracts the corpus and labeled train and development splits. Retrieval receives the claim text and searches the corpus without access to the annotated citations.
+[SciFact](https://github.com/allenai/scifact) supplies claims, paper identifiers and sentence-level rationales. [The original paper](https://aclanthology.org/2020.emnlp-main.609/) describes the task. [Setup](scripts/setup/scifact.sh) verifies the archive SHA-256 and extracts the corpus and labeled train and development splits. Retrieval receives the claim text and searches the corpus without access to the annotated citations.
 
 | Labeled split | SUPPORT | CONTRADICT | NEI | Total |
 |---|---:|---:|---:|---:|
@@ -174,15 +174,15 @@ python -m unittest -v
 From a fresh checkout, run the following. The first command downloads the dataset and pinned checkpoints, builds the index, trains the required releases, regenerates local reports and runs integration tests. It requires network access, curl, tar, shasum and several GB of free space. CPU training is supported. Skip the first command if v4 is already built.
 
 ```bash
-bash reproduce.sh
+bash scripts/reproduce/v4.sh
 RUN=runs/v4 python -m uvicorn --app-dir src api:app --host 127.0.0.1 --port 8077 --no-access-log
 ```
 
 Or, after building the models, run the service in Docker.
 
 ```bash
-bash package-v4.sh
-docker compose -f compose.yaml -f compose.v4.yaml up --build -d --wait
+bash scripts/package.sh v4
+docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.v4.yaml up --build -d --wait
 ```
 
 Open the [interactive verifier](http://127.0.0.1:8077/) to check a claim, inspect the highlighted evidence in its abstract and compare previous results. The Model insights tab shows evaluation metrics for the loaded release.
@@ -192,20 +192,20 @@ Open the [interactive verifier](http://127.0.0.1:8077/) to check a claim, inspec
 Run these stages in order after building v4. Each stage reuses earlier caches and stops if its output directory already exists. Skip completed stages. V3 is an independent historical experiment.
 
 ```bash
-bash reproduce-v5.sh
-bash reproduce-v5b.sh
-bash reproduce-v6.sh
-bash reproduce-v6b.sh
+bash scripts/reproduce/v5.sh
+bash scripts/reproduce/v5b.sh
+bash scripts/reproduce/v6.sh
+bash scripts/reproduce/v6b.sh
 python experiments/results.py
 ```
 
-To compare both releases locally, use the same [packaging script](package-v5.sh) with different release names. Docker Compose 2.24.4 or later supports the port overrides in these files.
+To compare both releases locally, use the same [packaging script](scripts/package.sh) with different release names. Docker Compose 2.24.4 or later supports the port overrides in these files.
 
 ```bash
-bash package-v5.sh v6
-bash package-v5.sh v6b
-docker compose -p veritas-v6 -f compose.yaml -f compose.v6.yaml up --build -d --wait
-docker compose -p veritas-v6b -f compose.yaml -f compose.v6b.yaml up --build -d --wait
+bash scripts/package.sh v6
+bash scripts/package.sh v6b
+docker compose -p veritas-v6 -f deploy/compose/compose.yaml -f deploy/compose/compose.v6.yaml up --build -d --wait
+docker compose -p veritas-v6b -f deploy/compose/compose.yaml -f deploy/compose/compose.v6b.yaml up --build -d --wait
 python experiments/check_v5.py --v6b
 ```
 
@@ -221,7 +221,7 @@ python src/mlops.py sync v1 v2 v4
 python src/mlops.py sync v5 v5b v6 v6b
 python src/mlops.py register v4
 python src/mlops.py compare
-bash mlflow-ui.sh
+bash scripts/mlflow-ui.sh
 ```
 
 Open [MLflow](http://127.0.0.1:5055/) and select **Veritas-SciFact**. Run `python src/mlops.py verify NUMBER` with the version returned by registration. The promotion gate checks verification, development-set identity, accuracy, macro F1 and contradiction F1 against the current champion. The registry preserves a `previous` alias for rollback. Changing an alias does not redeploy Azure.
@@ -247,7 +247,7 @@ python3 deploy/check_azure.py https://veritas.blackground-4756f7f1.westus3.azure
 **Deploy a separate instance** after building v4 locally. The helper targets an enabled Azure for Students subscription with its spending limit on. It needs Docker Buildx, the Azure CLI, a permitted region, registered Container Apps, Container Registry and Managed Identity providers, and permission to create resources and assign the registry role. The script creates or updates a public app in `veritas-student-rg`. It consumes Azure credits, and the private registry incurs charges even while compute is scaled to zero. Budget alerts are configured separately.
 
 ```bash
-bash package-v4.sh
+bash scripts/package.sh v4
 docker buildx build --platform linux/amd64 --load -t veritas:azure-base .
 docker buildx build --platform linux/amd64 --load -f deploy/azure.Dockerfile -t veritas:azure-v4 bundle-v4
 az login
@@ -271,7 +271,8 @@ Run the smoke test with the URL printed by the script. It checks the frontend, r
 | [docs/](docs/) | [Evaluation methods, failure analysis and reproduction](docs/evaluation.md) |
 | [tests/](tests/) | Offline tests and opt-in model parity checks |
 | [web/](web/) | Browser verifier, highlighted abstracts, session history and model insights |
-| [deploy/](deploy/) | Azure packaging, deployment, live checks and static site generation |
+| [scripts/](scripts/) | [Dataset and model downloads](scripts/setup/), [release reproduction](scripts/reproduce/), [packaging](scripts/package.sh) and [MLflow](scripts/mlflow-ui.sh) |
+| [deploy/](deploy/) | [Docker Compose configurations](deploy/compose/), Azure packaging, deployment, live checks and static site generation |
 
 ## Scope and limitations
 

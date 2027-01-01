@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+cd "$(dirname "$0")/../.."
 fetch_model() {
   mkdir -p "models/$1"
   for file in config.json special_tokens_map.json tokenizer_config.json tokenizer.json model.safetensors; do
